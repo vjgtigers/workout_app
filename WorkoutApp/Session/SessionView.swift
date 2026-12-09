@@ -4,6 +4,7 @@ import WorkoutCore
 /// One screen for the whole stack: every block, one rest timer, one Save.
 struct SessionView: View {
     @Environment(WorkoutStore.self) private var store
+    @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
 
     @State private var isAddingBlocks = false
@@ -33,7 +34,10 @@ struct SessionView: View {
                 MuscleSheet(title: store.session?.title ?? "Workout", exercises: sessionExercises)
             }
             .sheet(isPresented: $isFinishing) {
-                FinishSheet { dismiss() }
+                FinishSheet {
+                    router.finishedWorkouts += 1
+                    dismiss()
+                }
                     .environment(store)
             }
             .alert("Save as workout", isPresented: $isSavingRoutine) {

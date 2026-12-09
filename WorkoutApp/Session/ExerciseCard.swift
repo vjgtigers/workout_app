@@ -150,6 +150,8 @@ private struct SetRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // A tap you can feel when a set is ticked off, not when it is unticked.
+            .sensoryFeedback(.impact(weight: .medium), trigger: set.isDone) { wasDone, isDone in !wasDone && isDone }
             .accessibilityLabel("Set \(number) done")
             .accessibilityAddTraits(set.isDone ? .isSelected : [])
         }

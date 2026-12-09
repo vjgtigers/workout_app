@@ -26,6 +26,7 @@ struct RootView: View {
                 .tag(AppTab.more)
         }
         .launchAd()
+        .reviewPrompt()
         .fullScreenCover(isPresented: $router.isShowingSession) {
             SessionView()
                 .environment(store)

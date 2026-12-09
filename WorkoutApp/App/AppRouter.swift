@@ -32,6 +32,8 @@ final class AppRouter {
     var isShowingSession = false
     /// Set when starting would discard a workout that has results, so the user can choose.
     var pendingStart: StartRequest?
+    /// Workouts finished since the app started. The rating prompt watches it.
+    var finishedWorkouts = 0
 
     func start(_ request: StartRequest, in store: WorkoutStore) {
         let started = store.startSession(

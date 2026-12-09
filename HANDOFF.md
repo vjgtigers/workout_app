@@ -123,6 +123,15 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Set-done haptic and rating prompt (2026-12-09):** ticking a set done in the workout screen now gives a
+  medium haptic tap (`.sensoryFeedback` on the set's done button in `ExerciseCard.swift`; unticking is silent;
+  the existing buzz at the end of rest is unchanged). The App Store rating request (`WorkoutApp/App/ReviewPrompt.swift`,
+  `.reviewPrompt()` on the TabView in `RootView`) runs 2 seconds after a workout is finished, once the workout
+  screen has closed, when `ReviewRules.shouldAsk` allows it: at least 3 workouts in History (imported ones count)
+  and not already asked for this app version (`@AppStorage("lastReviewPromptVersion")`). `AppRouter.finishedWorkouts`
+  is bumped by `SessionView` when the finish sheet saves. iOS also limits real prompts to a few a year and never
+  shows them in TestFlight; development builds always show it. The rule's test is written and passed standalone;
+  the haptic and StoreKit calls type-check in a stand-in file against the iOS 17 SDK; the real screens only parse.
 - **Launch ad timing (2026-12-09, the user's plan):** no ad for the first weeks of training, then one ad when
   the app starts, never when switching back and never mid-workout. `AdRules.allowsLaunchAd` (core,
   `AdRules.swift`) is true only when `AdRules.adFreeWeeks` (4, my pick for "several weeks") have passed since the

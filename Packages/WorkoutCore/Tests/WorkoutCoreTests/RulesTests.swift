@@ -291,6 +291,14 @@ final class RulesTests: XCTestCase {
         XCTAssertFalse(AdRules.allowsLaunchAd(data: saved, today: day("2026-12-30")), "a workout is in progress")
     }
 
+    func testRatingIsAskedAfterAFewWorkoutsAndOncePerVersion() {
+        let enough = ReviewRules.workoutsBeforeAsking
+        XCTAssertFalse(ReviewRules.shouldAsk(workoutsLogged: enough - 1, lastAskedVersion: nil, currentVersion: "1.0"))
+        XCTAssertTrue(ReviewRules.shouldAsk(workoutsLogged: enough, lastAskedVersion: nil, currentVersion: "1.0"))
+        XCTAssertFalse(ReviewRules.shouldAsk(workoutsLogged: enough + 5, lastAskedVersion: "1.0", currentVersion: "1.0"))
+        XCTAssertTrue(ReviewRules.shouldAsk(workoutsLogged: enough + 5, lastAskedVersion: "1.0", currentVersion: "1.1"))
+    }
+
     func testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone() throws {
         let library = Library(data: AppData())
         let block = try XCTUnwrap(library.block("home-upper"))
