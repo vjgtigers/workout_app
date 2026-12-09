@@ -1,6 +1,8 @@
 import SwiftUI
+import WorkoutCore
 
-/// The ad shown once each time the app starts (not when it comes back from the background).
+/// The ad shown once each time the app starts (not when it comes back from the background), and
+/// only when `AdRules` allows it: after the first weeks of training and never mid-workout.
 /// It is a placeholder: there is no ad network yet, so it shows its own text and sends nothing anywhere.
 enum LaunchAd {
     /// The on/off switch, kept on this phone only, not in the workout data or backups.
@@ -8,8 +10,9 @@ enum LaunchAd {
     static let isOnByDefault = true
 }
 
-/// Puts the ad over the whole app when it starts, if the switch is on.
+/// Puts the ad over the whole app when it starts, if the switch is on and the rules allow it.
 private struct LaunchAdPresenter: ViewModifier {
+    @Environment(WorkoutStore.self) private var store
     @AppStorage(LaunchAd.settingKey) private var isEnabled = LaunchAd.isOnByDefault
     @State private var hasChecked = false
     @State private var isShowing = false
@@ -26,7 +29,7 @@ private struct LaunchAdPresenter: ViewModifier {
                 // Only the first appearance in this launch can show it.
                 guard !hasChecked else { return }
                 hasChecked = true
-                isShowing = isEnabled
+                isShowing = isEnabled && AdRules.allowsLaunchAd(data: store.data, today: store.today)
             }
     }
 }

@@ -101,7 +101,7 @@ struct SettingsView: View {
         } header: {
             Text("Developer")
         } footer: {
-            Text("Takes effect the next time the app starts. This section only appears in debug builds.")
+            Text("Even when on, the ad only shows once \(AdRules.adFreeWeeks) weeks have passed since the first logged workout, and never while a workout is in progress. Takes effect the next time the app starts. This section only appears in debug builds.")
         }
     }
     #endif

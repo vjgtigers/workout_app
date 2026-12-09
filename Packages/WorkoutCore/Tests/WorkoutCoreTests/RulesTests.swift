@@ -278,6 +278,19 @@ final class RulesTests: XCTestCase {
         }
     }
 
+    func testLaunchAdWaitsForTheAdFreeWeeksAndNeverShowsMidWorkout() {
+        XCTAssertFalse(AdRules.allowsLaunchAd(data: AppData(), today: day("2026-12-09")), "nothing logged yet")
+
+        // The oldest workout starts the count, not the newest.
+        var saved = data(logs: [log(on: "2026-11-11", blocks: ["upper-a"]), log(on: "2026-12-01", blocks: ["upper-b"])])
+        let due = day("2026-11-11").adding(days: AdRules.adFreeWeeks * 7)
+        XCTAssertFalse(AdRules.allowsLaunchAd(data: saved, today: due.adding(days: -1)))
+        XCTAssertTrue(AdRules.allowsLaunchAd(data: saved, today: due))
+
+        saved.activeSession = ActiveSession(startedAt: noon("2026-12-30"), day: day("2026-12-30"), unit: .lb, blocks: [])
+        XCTAssertFalse(AdRules.allowsLaunchAd(data: saved, today: day("2026-12-30")), "a workout is in progress")
+    }
+
     func testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone() throws {
         let library = Library(data: AppData())
         let block = try XCTUnwrap(library.block("home-upper"))

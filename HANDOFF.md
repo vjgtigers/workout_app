@@ -123,6 +123,14 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Launch ad timing (2026-12-09, the user's plan):** no ad for the first weeks of training, then one ad when
+  the app starts, never when switching back and never mid-workout. `AdRules.allowsLaunchAd` (core,
+  `AdRules.swift`) is true only when `AdRules.adFreeWeeks` (4, my pick for "several weeks") have passed since the
+  oldest logged workout's day and no workout is in progress (a workout restored after iOS closed the app counts
+  as in progress). No logged workout means no ad. The developer switch still turns it off completely; its footer
+  explains the rule. Imported Iron Log history counts, so an importer with old history sees it from the start.
+  `testLaunchAdWaitsForTheAdFreeWeeksAndNeverShowsMidWorkout` is written; the same cases passed in a standalone
+  compile of the package without `WorkoutStore.swift`. The screens only parse.
 - **Launch ad (2026-12-09):** `WorkoutApp/App/LaunchAd.swift` puts a placeholder ad card ("Ad" tag, "Your ad
   here", a close button and "Continue to app") over the whole app once each time it starts, not when it returns
   from the background. It is applied with `.launchAd()` on the TabView in `RootView`. There is no ad network: it
