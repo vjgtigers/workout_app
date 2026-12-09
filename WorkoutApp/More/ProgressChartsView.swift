@@ -30,6 +30,10 @@ struct ProgressChartsView: View {
         .navigationTitle("Progress")
     }
 
+    private func bestSetText(_ set: BestSet, unit: WeightUnit) -> String {
+        set.weight > 0 ? "\(set.weight.trimmedText) \(unit.rawValue) × \(set.reps)" : "\(set.reps) reps"
+    }
+
     @ViewBuilder
     private func detail(for exerciseID: String) -> some View {
         let unit = store.data.settings.weightUnit
@@ -47,9 +51,18 @@ struct ProgressChartsView: View {
         }
         Section {
             LabeledContent("Sessions logged", value: "\(points.count)")
-            if let best = points.map(\.topValue).max() {
-                LabeledContent(isTimed ? "Longest hold" : "Best weight",
-                               value: "\(best.trimmedText) \(isTimed ? "sec" : unit.rawValue)")
+            if isTimed {
+                if let best = points.map(\.topValue).max() {
+                    LabeledContent("Longest hold", value: "\(best.trimmedText) sec")
+                }
+            } else if let best = Training.bestSet(in: points) {
+                // The set with the highest weight times reps, not just the heaviest weight.
+                LabeledContent {
+                    Text(bestSetText(best.set, unit: unit))
+                } label: {
+                    Text("Best set")
+                    Text(best.day.shortText)
+                }
             }
             if let reps = points.map(\.totalReps).max() {
                 LabeledContent(isTimed ? "Most seconds in a session" : "Most reps in a session", value: "\(reps)")

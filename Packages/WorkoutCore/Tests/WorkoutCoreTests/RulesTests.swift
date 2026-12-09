@@ -107,6 +107,51 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Training.lastPerformance(of: "flat-dumbbell-press", in: logs)?.day, day("2026-11-09"))
     }
 
+    func testBestSetIsTheHighestWeightTimesRepsNotTheHeaviestWeight() {
+        func session(_ text: String, unit: WeightUnit = .lb, timed: Bool = false, sets: [LoggedSet]) -> WorkoutLog {
+            WorkoutLog(
+                day: day(text), name: "x", blockIDs: ["b"], unit: unit,
+                exercises: [LoggedExercise(exerciseID: "x", name: "x", isTimed: timed, blockID: "b", sets: sets)],
+                createdAt: noon(text)
+            )
+        }
+        func best(_ logs: [WorkoutLog]) -> (day: Day, set: BestSet)? {
+            Training.bestSet(in: Training.progress(of: "x", in: logs.reversed(), unit: .lb))
+        }
+
+        // 100 x 10 = 1000 beats the heavier 135 x 5 = 675.
+        let first = session("2026-11-02", sets: [
+            LoggedSet(weight: 135, reps: 5), LoggedSet(weight: 100, reps: 10), LoggedSet(weight: 80, reps: 8)
+        ])
+        XCTAssertEqual(best([first])?.set, BestSet(weight: 100, reps: 10))
+        XCTAssertEqual(Training.progress(of: "x", in: [first], unit: .lb)[0].topValue, 135, "the chart still shows the top weight")
+
+        // A set that was not finished never counts, however big its numbers are.
+        let unfinished = session("2026-11-03", sets: [LoggedSet(weight: 200, reps: 20, isDone: false), LoggedSet(weight: 50, reps: 5)])
+        XCTAssertEqual(best([unfinished])?.set, BestSet(weight: 50, reps: 5))
+
+        // Kilograms are converted first: 60 kg is 132.5 lb, and 132.5 x 8 = 1060 beats 1000.
+        let metric = session("2026-11-09", unit: .kg, sets: [LoggedSet(weight: 60, reps: 8)])
+        XCTAssertEqual(best([first, metric])?.set, BestSet(weight: 132.5, reps: 8))
+        XCTAssertEqual(best([first, metric])?.day, day("2026-11-09"))
+
+        // The same score goes to the heavier set: 125 x 8 and 100 x 10 are both 1000.
+        let heavier = session("2026-11-16", sets: [LoggedSet(weight: 125, reps: 8)])
+        XCTAssertEqual(best([first, heavier])?.set, BestSet(weight: 125, reps: 8))
+        // ...and an exact repeat goes to the newer session.
+        let repeated = session("2026-11-23", sets: [LoggedSet(weight: 125, reps: 8)])
+        XCTAssertEqual(best([first, heavier, repeated])?.day, day("2026-11-23"))
+
+        // No weight at all, such as push-ups: the most reps wins.
+        let bodyweight = session("2026-11-30", sets: [LoggedSet(reps: 12), LoggedSet(reps: 15), LoggedSet(weight: 0, reps: 9)])
+        XCTAssertEqual(best([bodyweight])?.set, BestSet(weight: 0, reps: 15))
+
+        // Timed holds keep using the longest hold, and sessions with no reps have no best set.
+        XCTAssertNil(best([session("2026-12-01", timed: true, sets: [LoggedSet(reps: 45)])]))
+        XCTAssertNil(best([session("2026-12-02", sets: [LoggedSet(weight: 50)])]))
+        XCTAssertNil(best([]))
+    }
+
     func testWeeklySetsCountOnlyThatProgramAndWeek() {
         let history = data(logs: [
             log(on: "2026-11-29", blocks: ["upper-a"]),

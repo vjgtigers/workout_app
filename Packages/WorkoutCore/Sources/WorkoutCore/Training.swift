@@ -6,12 +6,28 @@ public struct LastPerformance {
     public let sets: [LoggedSet]
 }
 
+/// One finished set, ranked by weight times reps.
+public struct BestSet: Hashable {
+    public let weight: Double
+    public let reps: Int
+
+    /// Weight times reps. A set with no weight, such as a push-up, counts as 1 so more reps still wins.
+    public var score: Double { (weight > 0 ? weight : 1) * Double(reps) }
+
+    /// Higher score first; at the same score the heavier set is the better one.
+    func isBetter(than other: BestSet) -> Bool {
+        score != other.score ? score > other.score : weight > other.weight
+    }
+}
+
 public struct ProgressPoint: Identifiable, Hashable {
     public let id: UUID
     public let day: Day
     /// Heaviest weight, or longest hold for timed exercises.
     public let topValue: Double
     public let totalReps: Int
+    /// The finished set with the highest weight times reps. Nil for timed exercises.
+    public let bestSet: BestSet?
 }
 
 /// Training rules: phases, set counts, progression and history.
@@ -121,11 +137,30 @@ public enum Training {
                     ? Double(set.reps ?? 0)
                     : WeightUnit.convert(set.weight ?? 0, from: log.unit, to: unit)
             }
+            let ranked = timed ? [] : sets.compactMap { set -> BestSet? in
+                guard set.isDone, let reps = set.reps, reps > 0 else { return nil }
+                return BestSet(weight: WeightUnit.convert(set.weight ?? 0, from: log.unit, to: unit), reps: reps)
+            }
             return ProgressPoint(
                 id: log.id, day: log.day, topValue: values.max() ?? 0,
-                totalReps: sets.reduce(0) { $0 + ($1.reps ?? 0) }
+                totalReps: sets.reduce(0) { $0 + ($1.reps ?? 0) },
+                bestSet: ranked.reduce(nil) { best, set in
+                    guard let best else { return set }
+                    return set.isBetter(than: best) ? set : best
+                }
             )
         }
+    }
+
+    /// The best set across every session, and the day it was done. If two sessions tie, the later one.
+    public static func bestSet(in points: [ProgressPoint]) -> (day: Day, set: BestSet)? {
+        var best: (day: Day, set: BestSet)?
+        for point in points {
+            guard let set = point.bestSet else { continue }
+            if let current = best?.set, current.isBetter(than: set) { continue }
+            best = (point.day, set)
+        }
+        return best
     }
 
     /// Completed sets for a program in the Monday-to-Sunday week containing `day`.

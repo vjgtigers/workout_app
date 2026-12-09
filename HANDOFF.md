@@ -123,6 +123,13 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Progress tab "Best set" (2026-12-09):** the summary row that said "Best weight" is now "Best set", the finished set
+  with the highest weight times reps (`Training.bestSet`, `BestSet`; ties go to the heavier set, then the newer
+  session; kg is converted to the display unit first; sets not marked done are ignored; a set with no weight
+  counts as 1 so push-ups rank by reps; timed holds still show "Longest hold"). The chart above it still plots
+  the top weight per session, since only the row was asked about. Checked with a standalone compile of the
+  package without `WorkoutStore.swift`; `testBestSetIsTheHighestWeightTimesRepsNotTheHeaviestWeight` is written
+  but not run with `swift test`, and the screen only parses.
 - **Today tab "This week" box removed (2026-12-09, on request):** it showed sets done out of the weekly target
   (Upper body of 41, Forearm) and ignored Home blocks. `Training.weeklySets` and `Training.weeklyTarget` stay
   in WorkoutCore, tested but no longer used by the app. If it comes back, a Home row should be a plain count
