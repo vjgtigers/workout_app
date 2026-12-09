@@ -1,6 +1,6 @@
 # HANDOFF: workout-app
 
-Read this first if you are resuming. Last updated: after the core package passed its tests (2026-12-08, America/New_York).
+Read this first if you are resuming. Last updated: after the SwiftUI screens were written (2026-12-08, America/New_York).
 
 ## Goal (the user's original request)
 
@@ -76,8 +76,12 @@ upper-body or pull sessions.
   `toggleDone` and a precision loss in saved timestamps.
 - Not yet compiled by Xcode or run on Apple platforms.
 
-### In progress
-- SwiftUI screens in `WorkoutApp/` (not started on disk yet).
+### Written, syntax-checked only (never type-checked or run)
+- SwiftUI screens in `WorkoutApp/` (22 files): app shell and router, Today, workout library, block
+  stacker and editors, one session screen with rest timer, history, progress charts, measurements,
+  to-do, schedule, settings with import/backup. Calls were reviewed by hand against `WorkoutCore`,
+  and doubtful language patterns were compiled as small probes in WSL.
+- **`BodyTabView` and `MuscleSheet` are referenced but not written yet**, so the app cannot build.
 
 ### Never testable on this PC
 - SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here
@@ -85,13 +89,12 @@ upper-body or pull sessions.
 
 ## Next steps, in order
 
-1. SwiftUI app: app entry, today, block builder, active session, workout library.
-2. History, progress charts, measurements, to-do, schedule, settings, import/export.
-3. `WorkoutApp.xcodeproj`; syntax-check sources and validate the project file. Commit.
-4. `tools/build_body_model.py` (numpy is installed): simplify STL files into
+1. `WorkoutApp.xcodeproj`; validate the project file. Commit.
+2. `tools/build_body_model.py` (numpy is installed): simplify STL files into
    `WorkoutApp/Resources/body.bodymesh`; render preview PNGs and look at them. Commit.
-5. 3D body view with highlighting, wired to exercises, blocks and weekly volume. Commit.
-6. README (build steps, attribution), final review.
+3. 3D body view (`BodyTabView`, `MuscleSheet`) with highlighting, wired to exercises, blocks and
+   weekly volume. Commit.
+4. README (build steps, attribution), final review.
 
 ## Approved downloads (all done, no background tasks running)
 
