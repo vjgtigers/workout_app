@@ -1,0 +1,81 @@
+{
+  "comment": "Maps app muscle groups (Muscle.swift) to BodyParts3D part names with 'left'/'right' removed.",
+  "muscles": {
+    "sternocleidomastoid": ["sternocleidomastoid"],
+    "scalenes": ["scalenus anterior", "scalenus medius", "scalenus posterior"],
+    "posteriorNeck": ["splenius capitis", "splenius cervicis", "semispinalis capitis"],
+    "frontDeltoid": ["clavicular part of deltoid"],
+    "sideDeltoid": ["acromial part of deltoid"],
+    "rearDeltoid": ["spinal part of deltoid"],
+    "rotatorCuff": ["supraspinatus", "infraspinatus muscle", "teres minor", "subscapularis"],
+    "upperChest": ["clavicular part of pectoralis major"],
+    "lowerChest": ["sternocostal part of pectoralis major", "abdominal part of pectoralis major"],
+    "pectoralisMinor": ["pectoralis minor"],
+    "serratusAnterior": ["serratus anterior"],
+    "upperTraps": ["descending part of trapezius"],
+    "middleTraps": ["transverse part of trapezius"],
+    "lowerTraps": ["ascending part of trapezius"],
+    "lats": ["latissimus dorsi"],
+    "teresMajor": ["teres major"],
+    "rhomboids": ["rhomboid major", "rhomboid minor"],
+    "levatorScapulae": ["levator scapulae"],
+    "spinalErectors": [
+      "iliocostalis cervicis", "iliocostalis thoracis", "iliocostalis lumborum",
+      "longissimus capitis", "longissimus cervicis", "longissimus thoracis", "spinalis thoracis"
+    ],
+    "biceps": ["long head of biceps brachii", "short head of biceps brachii"],
+    "brachialis": ["brachialis"],
+    "coracobrachialis": ["coracobrachialis"],
+    "triceps": [
+      "long head of triceps brachii", "lateral head of triceps brachii", "medial head of triceps brachii", "anconeus"
+    ],
+    "brachioradialis": ["brachioradialis"],
+    "wristFlexors": [
+      "flexor carpi radialis", "humeral head of flexor carpi ulnaris", "ulnar head of flexor carpi ulnaris",
+      "palmaris longus"
+    ],
+    "fingerFlexors": [
+      "humeroulnar head of flexor digitorum superficialis", "radial head of flexor digitorum superficialis",
+      "flexor digitorum profundus", "flexor pollicis longus"
+    ],
+    "wristExtensors": [
+      "extensor carpi radialis longus", "extensor carpi radialis brevis",
+      "humeral head of extensor carpi ulnaris", "ulnar head of extensor carpi ulnaris"
+    ],
+    "fingerExtensors": [
+      "extensor digitorum", "extensor digiti minimi", "extensor indicis", "extensor pollicis longus",
+      "extensor pollicis brevis", "abductor pollicis longus"
+    ],
+    "pronators": ["humeral head of pronator teres", "ulnar head of pronator teres", "pronator quadratus"],
+    "supinator": ["supinator"],
+    "handMuscles": [
+      "abductor digiti minimi of hand", "abductor pollicis brevis", "flexor digiti minimi brevis of hand",
+      "opponens digiti minimi of hand", "opponens pollicis", "superficial head of flexor pollicis brevis",
+      "deep head of flexor pollicis brevis", "oblique head of adductor pollicis", "transverse head of adductor pollicis"
+    ],
+    "rectusAbdominis": ["rectus abdominis", "pyramidalis"],
+    "externalObliques": ["external oblique"],
+    "internalObliques": ["internal oblique"],
+    "transverseAbdominis": ["transversus abdominis"],
+    "quadratusLumborum": ["quadratus lumborum"],
+    "hipFlexors": ["iliacus", "psoas major"],
+    "gluteusMaximus": ["gluteus maximus"],
+    "gluteusMedius": ["gluteus medius", "gluteus minimus"],
+    "tensorFasciaeLatae": ["tensor fasciae latae"],
+    "deepHipRotators": [
+      "piriformis", "obturator internus", "obturator externus", "gemellus superior", "gemellus inferior",
+      "quadratus femoris"
+    ],
+    "quadriceps": ["rectus femoris", "vastus lateralis", "vastus medialis", "vastus intermedius"],
+    "sartorius": ["sartorius"],
+    "adductors": ["adductor longus", "adductor brevis", "adductor magnus", "adductor minimus", "gracilis", "pectineus"],
+    "hamstrings": ["long head of biceps femoris", "short head of biceps femoris", "semitendinosus", "semimembranosus"],
+    "gastrocnemius": ["medial head of gastrocnemius", "lateral head of gastrocnemius", "plantaris"],
+    "soleus": ["soleus"],
+    "tibialisAnterior": ["tibialis anterior"],
+    "peroneals": ["fibularis longus", "fibularis brevis", "fibularis tertius"],
+    "deepCalf": ["tibialis posterior", "popliteus", "flexor digitorum longus", "flexor hallucis longus"],
+    "toeExtensors": ["extensor digitorum longus", "extensor hallucis longus"]
+  },
+  "skin": "FMA7163"
+}

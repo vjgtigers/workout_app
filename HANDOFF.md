@@ -1,0 +1,128 @@
+# HANDOFF: workout-app
+
+Read this first if you are resuming. Last updated: 2026-12-08 22:36 (America/New_York).
+
+## Goal (the user's original request)
+
+> make a new project folder in antigravity, called workout-app. the goal is to build an applicaiton
+> similar to that [Iron Log], but improve the workflow inside the app, its kinda funky with swapping
+> between forearm workouts and upper body workouts. im sure there is a better way to make that happen
+> for a smoother user experiance. recreate it as a swift ios application code. Once you complete that.
+> start work on having a 3d model of the human body with all the muscles so you have the ability to
+> highlight certain ones to show what a workout is doing. im going to bed now so loop yourself to you
+> think youre at a good stopping place. follow the agents.md file in the antigravity folder.
+
+## Rules that apply
+
+- Follow `H:\antigravity\AGENTS.md` (timestamped reply headers, local commits, no push).
+- **Never modify the original Iron Log** at `H:\antigravity\workout-tracker`. Read only.
+  Use `git --no-optional-locks` there. Do not open `data\workout-data.json` (personal data).
+- **All downloads stay inside `H:\antigravity`. Nothing downloaded may go on C:.**
+  Docker Desktop stores images on C:, so do **not** `docker pull`.
+- Do not push, publish, or download anything beyond what is listed under "Approved downloads".
+- Authorized by the user on 2026-12-08: a commit labeled **WIP** is allowed when work is unfinished or
+  unverified, as long as the message says what is unverified.
+- Keep this file current after every meaningful step and include it in each commit.
+
+## The user's answers to my questions
+
+| Question | Answer |
+| --- | --- |
+| How will you build and run it? | Mac with Xcode |
+| Forearm + upper body on one day? | "I want the stack blocks freely option with the ability to save a workout and repeat it next time... and have a list of workouts somewhere that i can select from." |
+| Downloads? | Both approved, "they need to be stored inside the antigravity folder somewhere. they cant go on the C drive" |
+| Is the other chat stopped? | Yes |
+
+Assumptions I told the user (they did not object): iOS 17+, keep the to-do list and measurements,
+add an importer for Iron Log's exported JSON, never read their logged data.
+
+## What the other chat had done
+
+Only downloaded anatomy metadata into `downloads\bodyparts3d` (parts lists, FMA.csv, repository file
+listing, README, license) at 10:14 PM. No code, no meshes, no git repo.
+
+## Why Iron Log feels awkward (the problem to fix)
+
+Forearm (`/`) and upper body (`/planner/`) are separate pages with their own drafts, tabs, stats and
+Save buttons, reached by link buttons. The forearm protocol itself says to run it at the end of
+upper-body or pull sessions.
+
+## Design decisions
+
+- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, custom) stack into **one
+  session** with one draft, one rest timer and one Save. A stack can be saved as a **Routine**
+  ("saved workout") and repeated. A **Workouts** tab lists routines and blocks to pick from.
+- `Packages/WorkoutCore`: Foundation + Observation only, so models, rules, store, importer and mesh
+  parser are testable on Linux. Swift 5 language mode (tools version 5.9).
+- `WorkoutApp/`: thin SwiftUI screens. Tabs: Today, Workouts, Body, History, More.
+- 3D body: SceneKit (soft-deprecated by Apple but stable; keep it behind one view so it can be swapped
+  for RealityKit). Muscle ids = `Muscle` enum raw values = keys of `tools/muscle_map.json`.
+- Body mesh asset format (`*.bodymesh`, little endian): `BMSH`, u32 version=1, u32 header length,
+  JSON header `{metersPerUnit, attribution, parts:[{id, side, vertexCount, indexCount}]}`, then per
+  part int16 xyz positions followed by u16 indices. Normals are computed at load. Skin part id `skin`.
+- Xcode project: hand-written `WorkoutApp.xcodeproj` using synchronized folder groups (Xcode 16+).
+
+## Status
+
+### Done and verified
+- git repo initialized on `main`.
+- 242 muscle STL files + skin STL downloaded; each matched its git blob hash (243 verified).
+- Swift 6.1 image downloaded (layer sha256 verified), imported as a WSL distro; `swift --version`
+  reports 6.1.3. No Windows drives are mounted inside the distro.
+
+### Done but NOT verified
+- WorkoutCore sources written so far, **never compiled**: `Day`, `Muscle`, `Models`, `AppData`,
+  `Catalog`, `CatalogExercises`, `Library`, `Training`, `Planning`.
+
+### In progress
+- WorkoutCore: still to write `SessionBuilder`, `RestTimer`, `DataFile`, `IronLogImporter`,
+  `WorkoutStore`, `BodyMesh`, `MuscleLoad`, and the tests.
+
+### Never testable on this PC
+- SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here; the first
+  real build happens on the user's Mac.
+
+## Next steps, in order
+
+1. Finish the WorkoutCore files listed above.
+2. Write `tools/test_core.py` (pipe the package into the WSL distro with tar, run `swift test`),
+   fix errors, add tests. Commit.
+3. SwiftUI app: today, block builder, active session, workout library.
+4. History, progress charts, measurements, to-do, schedule, settings, import/export.
+5. `WorkoutApp.xcodeproj`; check syntax with `swiftc -parse` and validate the project file. Commit.
+6. `tools/build_body_model.py` (numpy is installed): simplify STL files into
+   `WorkoutApp/Resources/body.bodymesh`; render preview PNGs and look at them. Commit.
+7. 3D body view with highlighting, wired to exercises, blocks and weekly volume. Commit.
+8. README (build steps, attribution), final review.
+
+## Approved downloads (all done, no background tasks running)
+
+| What | Where | Size |
+| --- | --- | --- |
+| Anatomy metadata (from the other chat) | `downloads\bodyparts3d\` | ~7 MB |
+| 242 muscle STL + skin `FMA7163` from `github.com/Kevin-Mattheus-Moerman/BodyParts3D` | `downloads\bodyparts3d\stl\` | ~662 MB |
+| Docker Hub `library/swift:6.1` layers and merged `rootfs.tar` | `downloads\swift-image\` | ~4.2 GB |
+
+`downloads\` and `.tools\` are gitignored. Face, pelvic floor, hyoid, foot, intercostal and some small
+deep spine muscles were **left out** to stay within the "about 250 files" the user approved; adding
+them needs the user's OK.
+
+Re-run (skips files already present):
+
+```powershell
+python -B H:\antigravity\workout-app\tools\bodyparts3d.py H:\antigravity\workout-app\downloads\bodyparts3d --download
+```
+
+## Tools set up on this PC
+
+- WSL distro **`workout-app-swift`**, disk at `H:\antigravity\workout-app\.tools\wsl-swift`
+  (built from `downloads\swift-image\rootfs.tar`; `/etc/wsl.conf` disables drive mounting and Windows
+  interop). Registering it adds one WSL entry in Windows. Use it with `wsl -d workout-app-swift -- <cmd>`.
+- To remove it completely (deletes its disk): `wsl --unregister workout-app-swift`.
+  `downloads\swift-image\` can then be deleted.
+- Python 3.11 certificate checks fail for Docker Hub on this PC, so downloads use `curl`.
+
+## Licensing
+
+BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1
+Japan. The app must show this credit, and derived mesh files carry the same license.

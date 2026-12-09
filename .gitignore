@@ -1,0 +1,20 @@
+# Large third-party downloads and local tool installs
+downloads/
+.tools/
+
+# Swift and Xcode build output
+.build/
+.swiftpm/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+
+# Python and OS clutter
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# Personal workout data must never be committed
+workout-data*.json
+workout-tracker-backup-*.json
