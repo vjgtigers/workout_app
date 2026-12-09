@@ -28,8 +28,10 @@ struct BodyViewpoint: Equatable {
 }
 
 enum BodyColors {
-    static let resting = UIColor(red: 0.69, green: 0.36, blue: 0.32, alpha: 1)
     static let unused = UIColor(white: 0.52, alpha: 1)
+    /// With nothing highlighted the body is plain grey, the same as the muscles that are not worked,
+    /// so picking a muscle only lights that one up instead of changing the color of everything else.
+    static let resting = unused
     static let selected = UIColor.systemTeal
     static let skin = UIColor(red: 0.80, green: 0.68, blue: 0.60, alpha: 1)
 

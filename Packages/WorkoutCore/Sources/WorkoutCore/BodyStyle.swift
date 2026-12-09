@@ -21,7 +21,7 @@ public struct BodyStyle: Equatable {
         case selected
         /// Used by what is on screen, from just above 0 to 1.
         case worked(Double)
-        /// Nothing is highlighted, so every muscle looks natural.
+        /// Nothing is highlighted, so every muscle is drawn plain and neutral.
         case resting
         /// Other muscles are highlighted and this one is not.
         case unused
@@ -55,7 +55,7 @@ public struct BodyStyle: Equatable {
 
     /// What each color on the body means. Lists only colors that are drawn right now, so a
     /// workout with no supporting muscles has no "Supporting" entry. Empty when nothing is
-    /// highlighted, since every muscle then just looks natural.
+    /// highlighted, since every muscle is then drawn plain and neutral.
     public var legend: [LegendEntry] {
         var hasStrong = false, hasLight = false, hasUnused = false, hasSelected = false
         for muscle in Muscle.allCases {

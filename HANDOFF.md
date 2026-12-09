@@ -123,6 +123,12 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Body tab with nothing highlighted (2026-12-09):** the Muscles mode before a muscle is picked (and This week
+  before anything is logged) drew every muscle in a reddish pink, `BodyColors.resting`, which read as a pink
+  screen. `resting` is now the same plain grey as `unused`, so the body shows neutral and picking a muscle just
+  turns that one teal. Only the color changed: the style rules, the legend and see-through mode are as before
+  (see-through still fades a body with nothing highlighted to 10%, as it did). The new look has not been seen
+  on a device; the file only parses.
 - **Daily to-do removed (2026-12-09, on request: the app is only for working out):** the More tab link, the
   Today tab section, `TodoView.swift`, the store's to-do functions, the Iron Log importer's reading of to-dos and
   the tests for them are gone. `AppData.todos` and the `TodoItem`, `TodoCategory` and `TodoTier` types stay on
