@@ -1,7 +1,8 @@
 import SwiftUI
 import WorkoutCore
 
-/// The list of workouts to choose from: saved stacks first, then the individual blocks.
+/// The list of workouts to choose from: saved stacks first, then one row for each kind of block,
+/// which opens a page of the blocks of that kind.
 struct LibraryView: View {
     @Environment(WorkoutStore.self) private var store
 
@@ -33,9 +34,7 @@ struct LibraryView: View {
                         }
                     }
                 }
-                ForEach(Program.allCases) { program in
-                    blockSection(program)
-                }
+                blockKinds
                 Section("Programs") {
                     ForEach(Catalog.guides) { guide in
                         NavigationLink(guide.title) { ProgramGuideView(guide: guide) }
@@ -47,11 +46,45 @@ struct LibraryView: View {
         }
     }
 
-    @ViewBuilder
-    private func blockSection(_ program: Program) -> some View {
+    /// One row for each kind of block. Custom is always there, since that is where new blocks are made.
+    private var blockKinds: some View {
+        Section("Blocks") {
+            ForEach(Program.allCases) { program in
+                let count = store.library.blocks(in: program).count
+                if count > 0 || program == .custom {
+                    NavigationLink {
+                        ProgramBlocksView(program: program)
+                    } label: {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(program.title)
+                                Text(count == 0 ? "None yet" : count == 1 ? "1 block" : "\(count) blocks")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: program.symbol)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Every block of one kind, opened from the Workouts list.
+struct ProgramBlocksView: View {
+    @Environment(WorkoutStore.self) private var store
+
+    let program: Program
+
+    var body: some View {
         let blocks = store.library.blocks(in: program)
-        if !blocks.isEmpty || program == .custom {
-            Section("\(program.title) blocks") {
+        List {
+            Section {
+                if blocks.isEmpty {
+                    Text("No \(program.title.lowercased()) blocks yet.").foregroundStyle(.secondary)
+                }
                 ForEach(blocks) { block in
                     NavigationLink {
                         BlockDetailView(blockID: block.id)
@@ -59,7 +92,9 @@ struct LibraryView: View {
                         BlockRow(block: block)
                     }
                 }
-                if program == .custom {
+            }
+            if program == .custom {
+                Section {
                     NavigationLink {
                         BlockEditorView()
                     } label: {
@@ -67,6 +102,19 @@ struct LibraryView: View {
                     }
                 }
             }
+        }
+        .navigationTitle("\(program.title) blocks")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private extension Program {
+    var symbol: String {
+        switch self {
+        case .upperBody: return "figure.strengthtraining.traditional"
+        case .forearm: return "hand.raised.fill"
+        case .home: return "house.fill"
+        case .custom: return "square.and.pencil"
         }
     }
 }

@@ -51,7 +51,8 @@ upper-body or pull sessions.
 
 - **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, Home Upper Lite, custom) stack into **one
   session** with one draft, one rest timer and one Save. A stack can be saved as a **Routine**
-  ("saved workout") and repeated. A **Workouts** tab lists routines and blocks to pick from.
+  ("saved workout") and repeated. A **Workouts** tab lists saved workouts, then one row per kind of block
+  (Upper body, Forearm, Home, Custom) that opens a page (`ProgramBlocksView`) of the blocks of that kind.
 - `Packages/WorkoutCore`: Foundation + Observation only, so models, rules, store, importer and mesh
   parser are testable on Linux. Swift 5 language mode (tools version 5.9).
 - `WorkoutApp/`: thin SwiftUI screens. Tabs: Today, Workouts, Body, History, More.
@@ -109,8 +110,8 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
 - **Home Upper block and the Home program (2026-12-09):** `Catalog.homeUpper`, id `home-upper`, for dumbbells
   plus an adjustable bench: incline press, chest-supported row, flat press, one-arm row, seated shoulder
   press, lateral raise, overhead triceps extension, incline curl (18 sets; three exercises are new). It is
-  in its own `Program.home` (listed before `.custom`, so the Workouts tab and the block picker show a
-  "Home" section above "Custom blocks"). It was first made `.custom`, and kept out of `.upperBody` on
+  in its own `Program.home` (listed before `.custom`, so the Workouts tab and the block picker list
+  Home above Custom). It was first made `.custom`, and kept out of `.upperBody` on
   purpose: `Training.weeklyTarget` sums every block of the program (41 sets for the Iron Log A, Legs and B
   days), so adding it there would have moved that target. Home has no ramp-up weeks (phase always
   standard, no phase setting), the reps-in-reserve hint is 2, and it is not in the Today tab's "This
