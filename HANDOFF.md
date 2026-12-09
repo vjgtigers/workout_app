@@ -92,6 +92,14 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   nothing). `build_body_model.py` calls it on the skin; `repair_body_model.py` applied it to the shipped
   file. `testShippedSkinIsOneCleanSurface` guards it. Same checks as above: offscreen SceneKit renders,
   not a device, and the build-script change is unrun.
+- **Muscle highlight colors (reworked 2026-12-09):** main and supporting muscles were two similar oranges,
+  the tapped muscle turned teal and lost its color, and nothing explained any of it. Now a key under the
+  body (`ColorKey` in `BodyExplorerView.swift`, entries from `BodyStyle.legend`) lists only the colors on
+  screen: red = main muscle, amber = supporting (`MuscleLoad.secondary` is now 0.3, was 0.45), grey = not
+  used, teal = selected. The "This week" tab uses the same yellow-to-red ramp, worded as most and fewer
+  sets, and the info card states the tapped muscle's role. Checked: 45 core tests, a build against the
+  iOS simulator SDK (`xcodebuild -target WorkoutApp -sdk iphonesimulator`), and an offscreen render; not
+  yet looked at in the running app.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files

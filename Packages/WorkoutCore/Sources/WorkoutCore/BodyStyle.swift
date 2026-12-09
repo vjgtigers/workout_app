@@ -1,6 +1,22 @@
 /// How each part of the 3D body should be drawn.
 public struct BodyStyle: Equatable {
-    public enum Appearance: Equatable {
+    /// What the colors of the worked muscles stand for.
+    public enum Meaning: Equatable {
+        /// Red for a main muscle, yellow for a supporting one: what an exercise or workout works.
+        case roles
+        /// Redder for more sets, yellower for fewer: how much each muscle was trained.
+        case weeklySets
+        /// Only the muscle picked is marked; the rest are just grey.
+        case choice
+    }
+
+    /// One color on screen and what it means.
+    public struct LegendEntry: Equatable {
+        public let appearance: Appearance
+        public let label: String
+    }
+
+    public enum Appearance: Hashable {
         /// Tapped or picked from a list.
         case selected
         /// Used by what is on screen, from just above 0 to 1.
@@ -18,21 +34,55 @@ public struct BodyStyle: Equatable {
     public var selected: Muscle?
     public var isSeeThrough: Bool
     public var showsSkin: Bool
+    public var meaning: Meaning
 
     public init(
         highlight: [Muscle: Double] = [:], selected: Muscle? = nil,
-        isSeeThrough: Bool = false, showsSkin: Bool = true
+        isSeeThrough: Bool = false, showsSkin: Bool = true, meaning: Meaning = .roles
     ) {
         self.highlight = highlight
         self.selected = selected
         self.isSeeThrough = isSeeThrough
         self.showsSkin = showsSkin
+        self.meaning = meaning
     }
 
     public func appearance(of muscle: Muscle) -> Appearance {
         if muscle == selected { return .selected }
         if let load = highlight[muscle], load > 0 { return .worked(min(load, 1)) }
         return highlight.isEmpty ? .resting : .unused
+    }
+
+    /// What each color on the body means. Lists only colors that are drawn right now, so a
+    /// workout with no supporting muscles has no "Supporting" entry. Empty when nothing is
+    /// highlighted, since every muscle then just looks natural.
+    public var legend: [LegendEntry] {
+        var hasStrong = false, hasLight = false, hasUnused = false, hasSelected = false
+        for muscle in Muscle.allCases {
+            switch appearance(of: muscle) {
+            case .selected: hasSelected = true
+            case .worked(let load):
+                if load >= MuscleLoad.primary { hasStrong = true } else { hasLight = true }
+            case .unused: hasUnused = true
+            case .resting: break
+            }
+        }
+
+        var entries: [LegendEntry] = []
+        switch meaning {
+        case .roles:
+            if hasStrong { entries.append(LegendEntry(appearance: .worked(MuscleLoad.primary), label: "Main muscle")) }
+            if hasLight { entries.append(LegendEntry(appearance: .worked(MuscleLoad.secondary), label: "Supporting")) }
+            if hasUnused { entries.append(LegendEntry(appearance: .unused, label: "Not used")) }
+        case .weeklySets:
+            if hasStrong { entries.append(LegendEntry(appearance: .worked(MuscleLoad.primary), label: "Most sets")) }
+            if hasLight { entries.append(LegendEntry(appearance: .worked(MuscleLoad.secondary), label: "Fewer sets")) }
+            if hasUnused { entries.append(LegendEntry(appearance: .unused, label: "None")) }
+        case .choice:
+            if hasUnused { entries.append(LegendEntry(appearance: .unused, label: "Other muscles")) }
+        }
+        if hasSelected { entries.append(LegendEntry(appearance: .selected, label: "Selected")) }
+        return entries
     }
 
     /// See-through mode fades everything that is neither worked nor selected.

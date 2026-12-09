@@ -15,8 +15,10 @@ struct MuscleSheet: View {
         NavigationStack {
             VStack(spacing: 8) {
                 BodyExplorerView(highlight: load, selected: $selected, detail: exerciseNames)
-                MuscleChips(title: "Main", muscles: muscles(at: MuscleLoad.primary), selected: $selected)
-                MuscleChips(title: "Supporting", muscles: muscles(at: MuscleLoad.secondary), selected: $selected)
+                MuscleChips(title: "Main", color: BodyColors.worked(MuscleLoad.primary),
+                            muscles: muscles(at: MuscleLoad.primary), selected: $selected)
+                MuscleChips(title: "Supporting", color: BodyColors.worked(MuscleLoad.secondary),
+                            muscles: muscles(at: MuscleLoad.secondary), selected: $selected)
             }
             .padding(.bottom, 8)
             .navigationTitle(title)
@@ -44,9 +46,11 @@ struct MuscleSheet: View {
     }
 }
 
-/// A scrolling row of muscle names; tapping one selects it on the body.
+/// A scrolling row of muscle names; tapping one selects it on the body. The dot beside the title
+/// is the color those muscles have on the body.
 private struct MuscleChips: View {
     let title: String
+    let color: UIColor
     let muscles: [Muscle]
     @Binding var selected: Muscle?
 
@@ -54,6 +58,7 @@ private struct MuscleChips: View {
         if !muscles.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
+                    ColorDot(color: color)
                     Text(title).font(.caption).foregroundStyle(.secondary)
                     ForEach(muscles) { muscle in
                         Button(muscle.name) { selected = selected == muscle ? nil : muscle }

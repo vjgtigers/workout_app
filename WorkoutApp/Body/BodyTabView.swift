@@ -9,6 +9,15 @@ struct BodyTabView: View {
         case muscle = "Muscles"
 
         var id: String { rawValue }
+
+        /// What the colors on the body mean in this mode.
+        var meaning: BodyStyle.Meaning {
+            switch self {
+            case .week: return .weeklySets
+            case .workout: return .roles
+            case .muscle: return .choice
+            }
+        }
     }
 
     /// Something whose muscles can be shown: a saved workout or a single block.
@@ -60,7 +69,7 @@ struct BodyTabView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal)
                 header
-                BodyExplorerView(highlight: highlight, selected: $selected, detail: detail)
+                BodyExplorerView(highlight: highlight, meaning: mode.meaning, selected: $selected, detail: detail)
             }
             .padding(.bottom, 8)
             .navigationTitle("Body")
@@ -76,7 +85,7 @@ struct BodyTabView: View {
         case .week:
             Text(weeklySets.isEmpty
                  ? "Finish a workout to see this week's training here."
-                 : "Redder muscles have had more sets this week. Tap one for its count.")
+                 : "Red muscles have had the most sets this week and yellow ones fewer. Tap one for its count.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         case .workout:

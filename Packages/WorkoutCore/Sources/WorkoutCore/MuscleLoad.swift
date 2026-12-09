@@ -3,7 +3,14 @@ import Foundation
 /// How strongly to highlight each muscle, from 0 (not used) to 1.
 public enum MuscleLoad {
     public static let primary = 1.0
-    public static let secondary = 0.45
+    /// Low enough that the body shows a supporting muscle in yellow, clearly apart from a main muscle's red.
+    public static let secondary = 0.3
+
+    /// Whether a muscle is a main muscle, a supporting one or not used, for a load from `highlight`.
+    public static func roleName(of load: Double?) -> String? {
+        guard let load, load > 0 else { return nil }
+        return load >= primary ? "Main muscle" : "Supporting muscle"
+    }
 
     /// What a list of exercises works. A muscle keeps its strongest role.
     public static func highlight(_ exercises: [Exercise]) -> [Muscle: Double] {

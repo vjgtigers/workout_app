@@ -33,10 +33,23 @@ enum BodyColors {
     static let selected = UIColor.systemTeal
     static let skin = UIColor(red: 0.80, green: 0.68, blue: 0.60, alpha: 1)
 
-    /// Amber for light use through to red-orange for a main muscle.
+    /// Yellow for little, through orange, to red for the most. A supporting muscle (0.3) lands on
+    /// amber and a main muscle (1) on red, which are easy to tell apart.
+    private static let heat: [(red: CGFloat, green: CGFloat, blue: CGFloat)] = [
+        (1.00, 0.90, 0.30), (0.98, 0.52, 0.14), (0.80, 0.10, 0.12),
+    ]
+
     static func worked(_ load: Double) -> UIColor {
-        let amount = CGFloat(load)
-        return UIColor(red: 1.0 - 0.07 * amount, green: 0.86 - 0.62 * amount, blue: 0.36 - 0.28 * amount, alpha: 1)
+        let position = CGFloat(min(max(load, 0), 1)) * CGFloat(heat.count - 1)
+        let lower = min(Int(position), heat.count - 2)
+        let blend = position - CGFloat(lower)
+        let from = heat[lower], to = heat[lower + 1]
+        return UIColor(
+            red: from.red + (to.red - from.red) * blend,
+            green: from.green + (to.green - from.green) * blend,
+            blue: from.blue + (to.blue - from.blue) * blend,
+            alpha: 1
+        )
     }
 
     static func color(for appearance: BodyStyle.Appearance) -> UIColor {
