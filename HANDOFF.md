@@ -49,7 +49,7 @@ upper-body or pull sessions.
 
 ## Design decisions
 
-- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, custom) stack into **one
+- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, Home Upper Lite, custom) stack into **one
   session** with one draft, one rest timer and one Save. A stack can be saved as a **Routine**
   ("saved workout") and repeated. A **Workouts** tab lists routines and blocks to pick from.
 - `Packages/WorkoutCore`: Foundation + Observation only, so models, rules, store, importer and mesh
@@ -118,6 +118,10 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   `guideURL`: the sandbox blocked the site, and no link was made up. Checked with a standalone compile of
   the package without `WorkoutStore.swift` (it needs the macro plugin, which the sandbox blocks), not with
   `swift test`; `testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone` is written but not run.
+  `home-upper-lite` ("Home Lite", also `.home`) is half of it for easing back in or a second session: incline
+  press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
+  guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
+  weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files

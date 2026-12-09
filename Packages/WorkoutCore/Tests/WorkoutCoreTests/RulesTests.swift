@@ -238,12 +238,11 @@ final class RulesTests: XCTestCase {
         let block = try XCTUnwrap(library.block("home-upper"))
 
         XCTAssertEqual(block.program, .home, "its sets must not count toward the upper-body weekly target")
-        XCTAssertEqual(library.blocks(in: .home).map(\.id), ["home-upper"])
+        XCTAssertEqual(library.blocks(in: .home).map(\.id), ["home-upper", "home-upper-lite"])
         XCTAssertFalse(library.blocks(in: .custom).contains { $0.id == "home-upper" })
         // Home has no ramp-up weeks, and its reps-in-reserve hint is the standard upper-body one.
         XCTAssertEqual(Training.phase(for: .home, on: Day("2026-12-09")!, data: AppData(), library: library), .standard)
         XCTAssertEqual(Training.targetRIR(for: .home, phase: .standard), "2")
-        XCTAssertEqual(Training.weeklyTarget(for: .home, phase: .standard, library: library), "18")
         // Home is listed before Custom, whose section ends with the "New block" link.
         let order = Program.allCases
         XCTAssertLessThan(try XCTUnwrap(order.firstIndex(of: .home)), try XCTUnwrap(order.firstIndex(of: .custom)))
@@ -256,6 +255,25 @@ final class RulesTests: XCTestCase {
             XCTAssertTrue(trained.contains(muscle), "\(muscle) is not a main muscle of the home block")
         }
         XCTAssertEqual(Training.weeklyTarget(for: .upperBody, phase: .standard, library: library), "41")
+    }
+
+    func testHomeUpperLiteIsAboutHalfOfHomeUpper() throws {
+        let library = Library(data: AppData())
+        let full = try XCTUnwrap(library.block("home-upper"))
+        let lite = try XCTUnwrap(library.block("home-upper-lite"))
+
+        XCTAssertEqual(lite.program, .home)
+        XCTAssertEqual(lite.items.count * 2, full.items.count, "half the lifts")
+        XCTAssertTrue(Set(lite.items.map(\.exerciseID)).isSubset(of: Set(full.items.map(\.exerciseID))))
+        let liteSets = lite.items.reduce(0) { $0 + $1.sets }
+        let fullSets = full.items.reduce(0) { $0 + $1.sets }
+        XCTAssertLessThanOrEqual(liteSets * 100 / fullSets, 55, "about half the sets or fewer")
+        XCTAssertGreaterThanOrEqual(liteSets * 100 / fullSets, 40)
+        // Still a whole upper body: a press, a row and a shoulder movement are all in it.
+        let trained = Set(library.exercises(in: lite).flatMap(\.primaryMuscles))
+        for muscle: Muscle in [.upperChest, .lats, .rhomboids, .frontDeltoid, .sideDeltoid, .biceps] {
+            XCTAssertTrue(trained.contains(muscle), "\(muscle) is dropped from the lite block")
+        }
     }
 
     func testEveryMuscleIsInTheModelMap() throws {

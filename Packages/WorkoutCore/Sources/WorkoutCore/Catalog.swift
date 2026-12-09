@@ -18,7 +18,7 @@ public struct ProgramGuide: Identifiable {
 
 /// The built-in programs, carried over from Iron Log.
 public enum Catalog {
-    public static let blocks: [WorkoutBlock] = [upperA, legsAndShoulders, upperB, forearmA, forearmB, homeUpper]
+    public static let blocks: [WorkoutBlock] = [upperA, legsAndShoulders, upperB, forearmA, forearmB, homeUpper, homeUpperLite]
 
     public static let defaultRoutines: [Routine] = [
         Routine(
@@ -137,6 +137,20 @@ public enum Catalog {
             compound("seated-dumbbell-shoulder-press", sets: 2, reps: 8...12),
             accessory("dumbbell-lateral-raise", sets: 2, reps: 12...20),
             accessory("overhead-dumbbell-triceps-extension", sets: 2, reps: 10...15),
+            accessory("incline-dumbbell-curl", sets: 2, reps: 10...15)
+        ]
+    )
+
+    /// Half of Home Upper for easing back in or a second session in a week: four of its eight lifts
+    /// (two presses, a row, a curl) at two sets each, 8 sets against 18.
+    private static let homeUpperLite = WorkoutBlock(
+        id: "home-upper-lite", name: "Home Upper Lite: Half the Lifts", shortName: "Home Lite",
+        focus: "About half of Home Upper: chest, back, shoulders, biceps. Dumbbells and an adjustable bench",
+        program: .home,
+        items: [
+            compound("incline-dumbbell-press", sets: 2, reps: 8...12),
+            compound("chest-supported-row", sets: 2, reps: 8...12),
+            compound("seated-dumbbell-shoulder-press", sets: 2, reps: 8...12),
             accessory("incline-dumbbell-curl", sets: 2, reps: 10...15)
         ]
     )
