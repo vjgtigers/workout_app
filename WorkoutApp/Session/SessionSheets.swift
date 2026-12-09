@@ -46,6 +46,7 @@ struct FinishSheet: View {
                     Button("Save") { save() }
                 }
             }
+            .keyboardDoneBar()
             .onAppear {
                 minutes = store.elapsedMinutes.map(Double.init)
                 routineName = store.session?.title ?? ""

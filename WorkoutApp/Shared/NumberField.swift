@@ -41,3 +41,40 @@ struct NumberField: View {
 func dismissKeyboard() {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
+
+extension View {
+    /// Shows a Done button right above the keyboard for as long as it is open. The number pads have
+    /// no Return key, so tapping a box by accident would otherwise leave the keyboard covering the
+    /// sets. This listens for the keyboard itself instead of relying on the toolbar's keyboard
+    /// placement, which SwiftUI can leave out.
+    func keyboardDoneBar() -> some View {
+        modifier(KeyboardDoneBar())
+    }
+}
+
+private struct KeyboardDoneBar: ViewModifier {
+    @State private var isKeyboardShowing = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isKeyboardShowing {
+                    HStack {
+                        Spacer()
+                        Button("Done", systemImage: "keyboard.chevron.compact.down") { dismissKeyboard() }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityLabel("Hide keyboard")
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 6)
+                    .background(.bar)
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isKeyboardShowing = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isKeyboardShowing = false
+            }
+    }
+}

@@ -100,6 +100,12 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   sets, and the info card states the tapped muscle's role. Checked: 45 core tests, a build against the
   iOS simulator SDK (`xcodebuild -target WorkoutApp -sdk iphonesimulator`), and an offscreen render; not
   yet looked at in the running app.
+- **Keyboard on the workout screen (2026-12-09):** the number pads have no Return key and the only way
+  out was a `.keyboard` toolbar Done that SwiftUI can leave out. `keyboardDoneBar()` (in `NumberField.swift`)
+  now puts a Done button above the keyboard whenever it is open, driven by the keyboard notifications; it
+  is on `SessionView` (replacing that toolbar item) and `FinishSheet`. History still uses the toolbar
+  item, and Measurements and To-do have no Done at all, so `keyboardDoneBar()` would fit them too.
+  Parsed only (`swiftc -parse`); not built and not run, the user runs the app.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files

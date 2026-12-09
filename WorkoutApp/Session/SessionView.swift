@@ -85,6 +85,8 @@ struct SessionView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { RestTimerBar() }
+        // After the rest timer, so Done sits between it and the keyboard.
+        .keyboardDoneBar()
         .background(Color(.systemGroupedBackground))
     }
 
@@ -143,10 +145,6 @@ struct SessionView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Button("Finish") { isFinishing = true }
                 .disabled(!(store.session?.hasResult ?? false))
-        }
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button("Done") { dismissKeyboard() }
         }
     }
 
