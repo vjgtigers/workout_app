@@ -109,6 +109,17 @@ extension Catalog {
             id: "rope-triceps-pressdown", name: "Rope triceps pressdown",
             guideURL: "https://fitnessprogramer.com/exercise/rope-pushdown/",
             primaryMuscles: [.triceps]
+        ),
+        Exercise(
+            id: "overhead-dumbbell-triceps-extension", name: "Overhead dumbbell triceps extension",
+            cue: "Sit upright with the bench back up and hold one dumbbell overhead with both hands. Keep your elbows pointing forward and close to your head, and only your forearms move.",
+            steps: [
+                "Sit on the bench with its back set upright and press one dumbbell overhead, cupping the top plate with both hands.",
+                "Keep your ribs down and your elbows pointing forward, close to your ears.",
+                "Lower the dumbbell behind your head until your triceps are fully stretched.",
+                "Press back up to straight arms without letting the elbows flare."
+            ],
+            primaryMuscles: [.triceps]
         )
     ]
 
@@ -146,6 +157,29 @@ extension Catalog {
             id: "cable-curl", name: "Cable curl",
             cue: "Optional. Skip curls if your forearms are still fatigued.",
             guideURL: "https://fitnessprogramer.com/exercise/cable-curl/",
+            primaryMuscles: [.biceps], secondaryMuscles: [.brachialis, .brachioradialis]
+        ),
+        Exercise(
+            id: "one-arm-dumbbell-row", name: "One-arm dumbbell row", isPerSide: true,
+            cue: "Brace one hand and the same-side knee on a flat bench with a flat back. Row the dumbbell toward your hip rather than straight up, and let the shoulder blade stretch forward at the bottom.",
+            steps: [
+                "Place one hand and the same-side knee on a flat bench, back flat, the other foot on the floor.",
+                "Let the dumbbell hang with your arm straight and your shoulder blade stretched forward.",
+                "Pull the dumbbell toward your hip, leading with your elbow and keeping your torso still.",
+                "Pause at the top, then lower slowly to a full stretch. Finish all reps on one side before switching."
+            ],
+            primaryMuscles: [.lats, .rhomboids, .middleTraps],
+            secondaryMuscles: [.teresMajor, .rearDeltoid, .biceps, .brachialis, .lowerTraps, .fingerFlexors]
+        ),
+        Exercise(
+            id: "incline-dumbbell-curl", name: "Incline dumbbell curl",
+            cue: "Set the bench to about 60 degrees and sit back so your arms hang behind your torso, which stretches the biceps. Curl without swinging and keep your upper arms still.",
+            steps: [
+                "Set the bench to about 60 degrees, sit back with your head and shoulders supported, and let the dumbbells hang straight down.",
+                "Keep your upper arms still, hanging just behind your torso.",
+                "Curl both dumbbells up, turning the palms up as you go, without swinging your shoulders forward.",
+                "Lower over two to three seconds to a full stretch."
+            ],
             primaryMuscles: [.biceps], secondaryMuscles: [.brachialis, .brachioradialis]
         )
     ]

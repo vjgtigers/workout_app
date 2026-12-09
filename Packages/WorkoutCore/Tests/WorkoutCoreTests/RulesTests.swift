@@ -233,6 +233,22 @@ final class RulesTests: XCTestCase {
         }
     }
 
+    func testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone() throws {
+        let library = Library(data: AppData())
+        let block = try XCTUnwrap(library.block("home-upper"))
+
+        XCTAssertEqual(block.program, .custom, "its sets must not count toward the upper-body weekly target")
+        let trained = Set(library.exercises(in: block).flatMap(\.primaryMuscles))
+        let upperBody: [Muscle] = [
+            .upperChest, .lowerChest, .lats, .rhomboids, .middleTraps,
+            .frontDeltoid, .sideDeltoid, .triceps, .biceps
+        ]
+        for muscle in upperBody {
+            XCTAssertTrue(trained.contains(muscle), "\(muscle) is not a main muscle of the home block")
+        }
+        XCTAssertEqual(Training.weeklyTarget(for: .upperBody, phase: .standard, library: library), "41")
+    }
+
     func testEveryMuscleIsInTheModelMap() throws {
         struct MuscleMap: Decodable { let muscles: [String: [String]] }
         let url = repositoryRoot.appendingPathComponent("tools/muscle_map.json")

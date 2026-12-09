@@ -18,7 +18,7 @@ public struct ProgramGuide: Identifiable {
 
 /// The built-in programs, carried over from Iron Log.
 public enum Catalog {
-    public static let blocks: [WorkoutBlock] = [upperA, legsAndShoulders, upperB, forearmA, forearmB]
+    public static let blocks: [WorkoutBlock] = [upperA, legsAndShoulders, upperB, forearmA, forearmB, homeUpper]
 
     public static let defaultRoutines: [Routine] = [
         Routine(
@@ -121,6 +121,23 @@ public enum Catalog {
             forearm("dumbbell-hammer-curl", sets: 3, rampUp: 2, reps: 8...12, rest: 90),
             forearm("seated-reverse-wrist-curl", sets: 3, rampUp: 2, reps: 12...20, rest: 60),
             forearm("behind-the-back-wrist-curl", sets: 2, rampUp: 1, reps: 12...15, rest: 60)
+        ]
+    )
+
+    /// An upper-body day at home with only dumbbells and an adjustable bench. Its own program, not
+    /// "upper body", so it stays out of that program's weekly set target and ramp-up weeks.
+    private static let homeUpper = WorkoutBlock(
+        id: "home-upper", name: "Home Upper: Dumbbells & Bench", shortName: "Home Upper",
+        focus: "Upper chest, back, shoulders, arms. Dumbbells and an adjustable bench", program: .custom,
+        items: [
+            compound("incline-dumbbell-press", sets: 3, reps: 6...10),
+            compound("chest-supported-row", sets: 3, reps: 8...12),
+            compound("flat-dumbbell-press", sets: 2, reps: 8...12),
+            compound("one-arm-dumbbell-row", sets: 2, reps: 8...12),
+            compound("seated-dumbbell-shoulder-press", sets: 2, reps: 8...12),
+            accessory("dumbbell-lateral-raise", sets: 2, reps: 12...20),
+            accessory("overhead-dumbbell-triceps-extension", sets: 2, reps: 10...15),
+            accessory("incline-dumbbell-curl", sets: 2, reps: 10...15)
         ]
     )
 

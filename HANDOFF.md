@@ -49,7 +49,7 @@ upper-body or pull sessions.
 
 ## Design decisions
 
-- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, custom) stack into **one
+- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, custom) stack into **one
   session** with one draft, one rest timer and one Save. A stack can be saved as a **Routine**
   ("saved workout") and repeated. A **Workouts** tab lists routines and blocks to pick from.
 - `Packages/WorkoutCore`: Foundation + Observation only, so models, rules, store, importer and mesh
@@ -106,6 +106,15 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   is on `SessionView` (replacing that toolbar item) and `FinishSheet`. History still uses the toolbar
   item, and Measurements and To-do have no Done at all, so `keyboardDoneBar()` would fit them too.
   Parsed only (`swiftc -parse`); not built and not run, the user runs the app.
+- **Home Upper block (2026-12-09):** `Catalog.homeUpper`, id `home-upper`, for dumbbells plus an adjustable
+  bench: incline press, chest-supported row, flat press, one-arm row, seated shoulder press, lateral raise,
+  overhead triceps extension, incline curl (18 sets; three exercises are new). Its program is `.custom`, not
+  `.upperBody`, on purpose: `Training.weeklyTarget` sums every block of the program (41 sets for the Iron Log
+  A, Legs and B days), so adding it there would have moved that target. The cost is that it lists under
+  "Custom blocks", gets no ramp-up weeks and its sets are not in "This week". The new exercises have no
+  `guideURL`: the sandbox blocked the site, and no link was made up. Checked with a standalone compile of the
+  package without `WorkoutStore.swift` (it needs the macro plugin, which the sandbox blocks), not with
+  `swift test`; `testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone` is written but not run.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files

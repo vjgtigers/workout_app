@@ -8,8 +8,8 @@ upper-body and forearm work and a 3D body that highlights the muscles a workout 
 Iron Log kept forearms and upper body on two separate pages, each with its own draft, tabs, stats
 and Save button, even though the forearm plan says to do it at the end of an upper-body day. Here:
 
-- **Blocks stack into one workout.** Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B and
-  your own custom blocks are building blocks. Put any of them in one session: one screen, one rest
+- **Blocks stack into one workout.** Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper
+  (dumbbells and an adjustable bench) and your own custom blocks are building blocks. Put any of them in one session: one screen, one rest
   timer, one Save. Jump between blocks with the chips at the top.
 - **Save a stack and repeat it.** A saved workout is an ordered list of blocks (including any
   exercises you added or removed). The **Workouts** tab lists them; start one with a tap. Three are
