@@ -1,0 +1,243 @@
+import XCTest
+@testable import WorkoutCore
+
+final class RulesTests: XCTestCase {
+    private func log(
+        on text: String, blocks: [String], exercise: String = "flat-dumbbell-press", reps: Int = 10,
+        createdAt: Date? = nil
+    ) -> WorkoutLog {
+        WorkoutLog(
+            day: day(text), name: blocks.joined(), blockIDs: blocks, unit: .lb,
+            exercises: [LoggedExercise(
+                exerciseID: exercise, name: exercise, blockID: blocks.first,
+                sets: [LoggedSet(weight: 50, reps: reps), LoggedSet(weight: 55, reps: reps - 1)]
+            )],
+            createdAt: createdAt ?? noon(text)
+        )
+    }
+
+    private func data(logs: [WorkoutLog]) -> AppData {
+        var data = AppData()
+        data.logs = logs
+        data.sortRecords()
+        return data
+    }
+
+    // MARK: - Days
+
+    func testDayParsingAndArithmetic() {
+        XCTAssertNil(Day("2026-02-30"))
+        XCTAssertNil(Day("2026-2-03"))
+        XCTAssertNil(Day("yesterday"))
+        XCTAssertEqual(day("2026-12-31").adding(days: 1).description, "2027-01-01")
+        XCTAssertEqual(day("2026-12-07").weekday, 2, "a Monday")
+        XCTAssertEqual(day("2026-12-13").startOfWeek, day("2026-12-07"), "Sunday belongs to the week before")
+        XCTAssertEqual(day("2026-12-07").days(until: day("2026-12-21")), 14)
+        XCTAssertEqual(Day(noon("2026-12-08"), timeZone: utc), day("2026-12-08"))
+    }
+
+    func testDayEncodesAsText() throws {
+        let encoded = try JSONEncoder().encode([day("2026-01-05")])
+        XCTAssertEqual(String(decoding: encoded, as: UTF8.self), "[\"2026-01-05\"]")
+        XCTAssertEqual(try JSONDecoder().decode([Day].self, from: encoded), [day("2026-01-05")])
+    }
+
+    // MARK: - Phases
+
+    func testAutomaticPhasesEndAfterEachProgramsRampUp() {
+        let history = data(logs: [log(on: "2026-11-02", blocks: ["upper-a", "forearm-a"])])
+        let library = Library(data: history)
+        func phase(_ program: Program, _ text: String) -> TrainingPhase {
+            Training.phase(for: program, on: day(text), data: history, library: library)
+        }
+
+        XCTAssertEqual(phase(.upperBody, "2026-11-15"), .rampUp)
+        XCTAssertEqual(phase(.upperBody, "2026-11-16"), .standard)
+        XCTAssertEqual(phase(.forearm, "2026-11-22"), .rampUp)
+        XCTAssertEqual(phase(.forearm, "2026-11-23"), .standard)
+        XCTAssertEqual(phase(.custom, "2026-11-03"), .standard)
+    }
+
+    func testManualPhaseWinsAndFinisherIsForearmOnly() {
+        var history = AppData()
+        history.settings.upperBodyPhase = .finisher
+        history.settings.forearmPhase = .finisher
+        let library = Library(data: history)
+
+        XCTAssertEqual(Training.phase(for: .upperBody, on: day("2026-12-01"), data: history, library: library), .standard)
+        XCTAssertEqual(Training.phase(for: .forearm, on: day("2026-12-01"), data: history, library: library), .finisher)
+    }
+
+    func testRampUpSetCountsMatchIronLog() {
+        let library = Library(data: AppData())
+        func total(_ blockID: String, _ phase: TrainingPhase) -> Int {
+            library.block(blockID)!.items.reduce(0) { $0 + Training.setCount($1, phase: phase) }
+        }
+
+        XCTAssertEqual(total("forearm-a", .rampUp) + total("forearm-b", .rampUp), 10)
+        XCTAssertEqual(total("forearm-a", .standard) + total("forearm-b", .standard), 16)
+        XCTAssertEqual(total("upper-a", .rampUp), 12)
+        XCTAssertEqual(total("upper-a", .standard), 14)
+        // 14 + 15 + 12 across the three upper days; the optional curl is not counted.
+        XCTAssertEqual(Training.weeklyTarget(for: .upperBody, phase: .standard, library: library), "41")
+    }
+
+    // MARK: - Progression
+
+    func testReadyToProgressNeedsEverySetAtTheTopOfTheRange() {
+        let library = Library(data: AppData())
+        let prescription = library.block("upper-a")!.items[0]
+        let exercise = library.exercise(prescription.exerciseID)!
+        var sets = [SetEntry(reps: 10, isDone: true), SetEntry(reps: 10, isDone: true)]
+
+        XCTAssertTrue(Training.isReadyToProgress(prescription, exercise: exercise, sets: sets, phase: .standard))
+        XCTAssertFalse(Training.isReadyToProgress(prescription, exercise: exercise, sets: sets, phase: .rampUp))
+        sets[1].reps = 9
+        XCTAssertFalse(Training.isReadyToProgress(prescription, exercise: exercise, sets: sets, phase: .standard))
+    }
+
+    func testHistoryConvertsUnitsAndRunsOldestFirst() {
+        let logs = data(logs: [log(on: "2026-11-02", blocks: ["upper-a"]), log(on: "2026-11-09", blocks: ["upper-a"], reps: 12)]).logs
+
+        let points = Training.progress(of: "flat-dumbbell-press", in: logs, unit: .kg)
+
+        XCTAssertEqual(points.map(\.day), [day("2026-11-02"), day("2026-11-09")])
+        XCTAssertEqual(points[0].topValue, 25)
+        XCTAssertEqual(points[1].totalReps, 23)
+        XCTAssertEqual(Training.lastPerformance(of: "flat-dumbbell-press", in: logs)?.day, day("2026-11-09"))
+    }
+
+    func testWeeklySetsCountOnlyThatProgramAndWeek() {
+        let history = data(logs: [
+            log(on: "2026-11-29", blocks: ["upper-a"]),
+            log(on: "2026-11-30", blocks: ["upper-a"]),
+            log(on: "2026-12-02", blocks: ["forearm-a"], exercise: "reverse-ez-bar-curl")
+        ])
+        let library = Library(data: history)
+
+        XCTAssertEqual(Training.weeklySets(for: .upperBody, containing: day("2026-12-03"), logs: history.logs, library: library), 2)
+        let muscles = MuscleLoad.weeklySets(containing: day("2026-12-03"), logs: history.logs, library: library)
+        XCTAssertEqual(muscles[.lowerChest], 2)
+        XCTAssertEqual(muscles[.triceps], 1)
+        XCTAssertEqual(muscles[.brachioradialis], 2)
+        XCTAssertEqual(MuscleLoad.normalized(muscles)[.triceps], 0.5)
+    }
+
+    // MARK: - Schedule and suggestions
+
+    func testRotationFollowsMondayWednesdayFriday() {
+        var schedule = AppData().schedule
+        schedule.startDay = day("2026-12-07")
+        let names = Catalog.defaultRoutines.map(\.name)
+
+        let entries = Planning.rotationEntries(schedule, routines: Catalog.defaultRoutines, from: day("2026-12-07"), count: 4)
+        XCTAssertEqual(entries.map(\.day.description), ["2026-12-07", "2026-12-09", "2026-12-11", "2026-12-14"])
+        XCTAssertEqual(entries.map(\.title), [names[0], names[1], names[2], names[0]])
+
+        let later = Planning.rotationEntries(schedule, routines: Catalog.defaultRoutines, from: day("2026-12-22"), count: 1)
+        XCTAssertEqual(later.map(\.day.description), ["2026-12-23"])
+        XCTAssertEqual(later.first?.title, names[1])
+    }
+
+    func testRotationStartingMidweekBeginsWithTheFirstWorkout() {
+        var schedule = AppData().schedule
+        schedule.startDay = day("2026-12-09")
+
+        let entries = Planning.rotationEntries(schedule, routines: Catalog.defaultRoutines, from: day("2026-12-16"), count: 2)
+
+        XCTAssertEqual(entries.map(\.day.description), ["2026-12-16", "2026-12-18"])
+        XCTAssertEqual(entries.map(\.title), [Catalog.defaultRoutines[0].name, Catalog.defaultRoutines[1].name])
+    }
+
+    private func suggestion(_ history: AppData, on now: Date) -> Suggestion {
+        Planning.suggestion(data: history, library: Library(data: history), now: now, timeZone: utc)
+    }
+
+    func testSuggestionPairsForearmsWithUpperDays() {
+        XCTAssertEqual(suggestion(AppData(), on: noon("2026-12-07")).blocks.map(\.blockID), ["upper-a", "forearm-a"])
+
+        let afterUpperA = data(logs: [log(on: "2026-12-07", blocks: ["upper-a", "forearm-a"])])
+        XCTAssertEqual(suggestion(afterUpperA, on: noon("2026-12-09")).blocks.map(\.blockID), ["legs-shoulders"])
+
+        let afterLegs = data(logs: afterUpperA.logs + [log(on: "2026-12-09", blocks: ["legs-shoulders"])])
+        XCTAssertEqual(suggestion(afterLegs, on: noon("2026-12-11")).blocks.map(\.blockID), ["upper-b", "forearm-b"])
+    }
+
+    func testSuggestionHoldsForearmsWhileTheyRecover() {
+        let history = data(logs: [log(on: "2026-12-07", blocks: ["forearm-a"], exercise: "reverse-ez-bar-curl")])
+
+        let result = suggestion(history, on: noon("2026-12-08"))
+
+        XCTAssertEqual(result.blocks.map(\.blockID), ["upper-a"])
+        XCTAssertEqual(result.recoveries.map(\.program), [.forearm])
+        XCTAssertEqual(result.recoveries.first?.readyAt, noon("2026-12-09"))
+    }
+
+    func testScheduledWorkoutIsSuggestedUntilItIsLogged() throws {
+        let clock = TestClock("2026-12-07")
+        let store = makeStore(clock)
+        store.setSchedule(TrainingSchedule(startDay: store.today, rotation: Catalog.defaultRoutines.map(\.id)))
+
+        let first = store.suggestion
+        XCTAssertEqual(first.title, "Upper A + Forearms")
+        XCTAssertNotNil(first.scheduledID)
+
+        store.startSession(blocks: first.blocks, routineID: first.routineID, scheduledID: first.scheduledID)
+        store.completeFirstSet(of: "flat-dumbbell-press")
+        try store.finishSession(durationMinutes: 30)
+
+        XCTAssertNil(store.suggestion.scheduledID)
+        let entry = try XCTUnwrap(Planning.upcoming(data: store.data, from: store.today, count: 1).first)
+        XCTAssertTrue(Planning.isCompleted(entry, logs: store.data.logs))
+    }
+
+    // MARK: - Rest timer
+
+    func testRestTimerPausesExtendsAndFinishes() {
+        let start = noon("2026-12-07")
+        var timer = RestTimer()
+        XCTAssertFalse(timer.isActive)
+
+        timer.start(seconds: 90, label: "Curl", now: start)
+        XCTAssertEqual(timer.remainingSeconds(now: start.addingTimeInterval(30.5)), 60)
+
+        timer.pause(now: start.addingTimeInterval(30))
+        XCTAssertEqual(timer.remainingSeconds(now: start.addingTimeInterval(500)), 60)
+        timer.extend(seconds: 15, now: start.addingTimeInterval(500))
+        timer.resume(now: start.addingTimeInterval(500))
+        XCTAssertEqual(timer.remainingSeconds(now: start.addingTimeInterval(500)), 75)
+
+        XCTAssertEqual(timer.remainingSeconds(now: start.addingTimeInterval(1_000)), 0)
+        timer.extend(seconds: 15, now: start.addingTimeInterval(1_000))
+        XCTAssertEqual(timer.remainingSeconds(now: start.addingTimeInterval(1_000)), 15)
+        timer.stop()
+        XCTAssertFalse(timer.isActive)
+    }
+
+    // MARK: - Catalog
+
+    func testCatalogReferencesAreComplete() {
+        let library = Library(data: AppData())
+        XCTAssertEqual(Set(Catalog.exercises.map(\.id)).count, Catalog.exercises.count)
+        for block in Catalog.blocks {
+            for item in block.items {
+                XCTAssertNotNil(library.exercise(item.exerciseID), "\(block.id) uses an unknown exercise")
+            }
+        }
+        for exercise in Catalog.exercises {
+            XCTAssertFalse(exercise.primaryMuscles.isEmpty, "\(exercise.id) highlights nothing")
+            XCTAssertTrue(Set(exercise.primaryMuscles).isDisjoint(with: exercise.secondaryMuscles), exercise.id)
+        }
+        for routine in Catalog.defaultRoutines {
+            XCTAssertTrue(routine.blocks.allSatisfy { library.block($0.blockID) != nil }, routine.name)
+        }
+    }
+
+    func testEveryMuscleIsInTheModelMap() throws {
+        struct MuscleMap: Decodable { let muscles: [String: [String]] }
+        let url = repositoryRoot.appendingPathComponent("tools/muscle_map.json")
+        let map = try JSONDecoder().decode(MuscleMap.self, from: Data(contentsOf: url))
+
+        XCTAssertEqual(Set(map.muscles.keys), Set(Muscle.allCases.map(\.rawValue)))
+    }
+}

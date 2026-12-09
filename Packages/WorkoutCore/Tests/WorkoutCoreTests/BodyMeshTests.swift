@@ -1,0 +1,83 @@
+import XCTest
+@testable import WorkoutCore
+
+final class BodyMeshTests: XCTestCase {
+    /// One triangle in the xy plane, with 0.001 m units.
+    private func sample(indices: [UInt16] = [0, 1, 2], version: UInt32 = 1) -> Data {
+        let header = Data("""
+        {"metersPerUnit": 0.001, "attribution": "test", "parts": [
+          {"id": "biceps", "side": "left", "vertexCount": 3, "indexCount": 3}]}
+        """.utf8)
+        var data = Data("BMSH".utf8)
+        func append<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
+        }
+        append(version)
+        append(UInt32(header.count))
+        data.append(header)
+        for value: Int16 in [0, 0, 0, 1000, 0, 0, 0, 1000, -500] {
+            append(value)
+        }
+        indices.forEach { append($0) }
+        return data
+    }
+
+    func testReadsPositionsAndComputesNormals() throws {
+        let mesh = try BodyMesh(data: sample())
+        let part = try XCTUnwrap(mesh.parts.first)
+
+        XCTAssertEqual(part.muscle, .biceps)
+        XCTAssertEqual(part.side, .left)
+        XCTAssertEqual(part.positions[1].x, 1, accuracy: 0.0001)
+        XCTAssertEqual(part.positions[2].z, -0.5, accuracy: 0.0001)
+        let normal = part.normals[0]
+        XCTAssertEqual((normal * normal).sum(), 1, accuracy: 0.0001)
+        XCTAssertGreaterThan(normal.z, 0)
+    }
+
+    func testRejectsDamagedFiles() {
+        func assertThrows(_ data: Data, _ expected: BodyMeshError) {
+            XCTAssertThrowsError(try BodyMesh(data: data)) {
+                XCTAssertEqual($0 as? BodyMeshError, expected)
+            }
+        }
+        assertThrows(Data("nope".utf8), .notABodyMesh)
+        assertThrows(sample(version: 9), .unsupportedVersion(9))
+        assertThrows(sample().dropLast(4), .truncated)
+        assertThrows(sample(indices: [0, 1, 7]), .indexOutOfRange("biceps"))
+    }
+
+    /// Checks the generated model that ships with the app.
+    func testShippedModelCoversEveryMuscle() throws {
+        let url = repositoryRoot.appendingPathComponent("WorkoutApp/Resources/body.bodymesh")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "model not generated yet")
+
+        let mesh = try BodyMesh(data: Data(contentsOf: url))
+
+        XCTAssertEqual(Set(mesh.parts.compactMap(\.muscle)), Set(Muscle.allCases))
+        XCTAssertTrue(mesh.parts.contains { $0.name == "skin" })
+        XCTAssertFalse(mesh.attribution.isEmpty)
+        for part in mesh.parts {
+            XCTAssertFalse(part.indices.isEmpty, part.id)
+        }
+        // A standing adult, centered, with its own left on +x.
+        let all = mesh.parts.filter { $0.muscle != nil }.flatMap(\.positions)
+        let height = all.map(\.y).max()! - all.map(\.y).min()!
+        XCTAssertTrue((1.4...2.0).contains(height), "height \(height)")
+        for part in mesh.parts where part.muscle != nil && part.side != .center {
+            let meanX = part.positions.reduce(Float(0)) { $0 + $1.x } / Float(part.positions.count)
+            XCTAssertEqual(meanX > 0, part.side == .left, part.id)
+        }
+        func meanHeight(_ muscle: Muscle) -> Float {
+            let points = mesh.parts.filter { $0.muscle == muscle }.flatMap(\.positions)
+            return points.reduce(0) { $0 + $1.y } / Float(points.count)
+        }
+        func meanDepth(_ muscle: Muscle) -> Float {
+            let points = mesh.parts.filter { $0.muscle == muscle }.flatMap(\.positions)
+            return points.reduce(0) { $0 + $1.z } / Float(points.count)
+        }
+        XCTAssertGreaterThan(meanHeight(.sternocleidomastoid), meanHeight(.rectusAbdominis))
+        XCTAssertGreaterThan(meanHeight(.rectusAbdominis), meanHeight(.soleus))
+        XCTAssertGreaterThan(meanDepth(.rectusAbdominis), meanDepth(.spinalErectors), "front is +z")
+    }
+}

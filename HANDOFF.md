@@ -1,6 +1,6 @@
 # HANDOFF: workout-app
 
-Read this first if you are resuming. Last updated: 2026-12-08 22:36 (America/New_York).
+Read this first if you are resuming. Last updated: after the core package passed its tests (2026-12-08, America/New_York).
 
 ## Goal (the user's original request)
 
@@ -70,30 +70,28 @@ upper-body or pull sessions.
 - Swift 6.1 image downloaded (layer sha256 verified), imported as a WSL distro; `swift --version`
   reports 6.1.3. No Windows drives are mounted inside the distro.
 
-### Done but NOT verified
-- WorkoutCore sources written so far, **never compiled**: `Day`, `Muscle`, `Models`, `AppData`,
-  `Catalog`, `CatalogExercises`, `Library`, `Training`, `Planning`.
+- `Packages/WorkoutCore` (models, catalog, rules, store, importer, mesh parser): compiles on Swift
+  6.1.3 Linux; **37 tests pass, 1 skipped** (the shipped-model test, until the model is generated).
+  Run with `python -B tools/test_core.py`. Testing caught and fixed an exclusivity crash in
+  `toggleDone` and a precision loss in saved timestamps.
+- Not yet compiled by Xcode or run on Apple platforms.
 
 ### In progress
-- WorkoutCore: still to write `SessionBuilder`, `RestTimer`, `DataFile`, `IronLogImporter`,
-  `WorkoutStore`, `BodyMesh`, `MuscleLoad`, and the tests.
+- SwiftUI screens in `WorkoutApp/` (not started on disk yet).
 
 ### Never testable on this PC
-- SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here; the first
-  real build happens on the user's Mac.
+- SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here
+  (`python -B tools/test_core.py --parse`); the first real build happens on the user's Mac.
 
 ## Next steps, in order
 
-1. Finish the WorkoutCore files listed above.
-2. Write `tools/test_core.py` (pipe the package into the WSL distro with tar, run `swift test`),
-   fix errors, add tests. Commit.
-3. SwiftUI app: today, block builder, active session, workout library.
-4. History, progress charts, measurements, to-do, schedule, settings, import/export.
-5. `WorkoutApp.xcodeproj`; check syntax with `swiftc -parse` and validate the project file. Commit.
-6. `tools/build_body_model.py` (numpy is installed): simplify STL files into
+1. SwiftUI app: app entry, today, block builder, active session, workout library.
+2. History, progress charts, measurements, to-do, schedule, settings, import/export.
+3. `WorkoutApp.xcodeproj`; syntax-check sources and validate the project file. Commit.
+4. `tools/build_body_model.py` (numpy is installed): simplify STL files into
    `WorkoutApp/Resources/body.bodymesh`; render preview PNGs and look at them. Commit.
-7. 3D body view with highlighting, wired to exercises, blocks and weekly volume. Commit.
-8. README (build steps, attribution), final review.
+5. 3D body view with highlighting, wired to exercises, blocks and weekly volume. Commit.
+6. README (build steps, attribution), final review.
 
 ## Approved downloads (all done, no background tasks running)
 
