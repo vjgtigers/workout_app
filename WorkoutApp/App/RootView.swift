@@ -25,6 +25,7 @@ struct RootView: View {
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
                 .tag(AppTab.more)
         }
+        .launchAd()
         .fullScreenCover(isPresented: $router.isShowingSession) {
             SessionView()
                 .environment(store)

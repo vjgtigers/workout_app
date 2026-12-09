@@ -123,6 +123,14 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Launch ad (2026-12-09):** `WorkoutApp/App/LaunchAd.swift` puts a placeholder ad card ("Ad" tag, "Your ad
+  here", a close button and "Continue to app") over the whole app once each time it starts, not when it returns
+  from the background. It is applied with `.launchAd()` on the TabView in `RootView`. There is no ad network: it
+  shows its own text and sends nothing. The on/off switch is `@AppStorage("showsLaunchAd")`, on by default, kept
+  in this phone's preferences (not in `AppData` or backups). Settings has a "Developer" section with "Show ad when
+  the app opens", only in DEBUG builds, so release builds always show the ad. `LaunchAd.swift` type-checks alone
+  against the iOS 17 simulator SDK; `RootView` and `SettingsView` only parse (the core package cannot be built
+  in the sandbox because of the `@Observable` macro). Not run.
 - **Delete from the History editor (2026-12-09):** tapping Edit on a past workout now ends with a red "Delete
   workout" button. It asks "Delete this workout?" first (same wording as the swipe-to-delete in the list), then
   removes the saved workout with the existing `store.deleteLog`, drops any unsaved edits and goes back to the

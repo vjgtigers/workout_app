@@ -9,12 +9,18 @@ struct SettingsView: View {
     @State private var backupToRestore: Data?
     @State private var exportURL: URL?
     @State private var statusMessage: String?
+    #if DEBUG
+    @AppStorage(LaunchAd.settingKey) private var showsLaunchAd = LaunchAd.isOnByDefault
+    #endif
 
     var body: some View {
         Form {
             units
             phases
             backup
+            #if DEBUG
+            developer
+            #endif
             Section("Credits") {
                 Text("3D anatomy: BodyParts3D, © The Database Center for Life Science (2008 Life Science Integrated Database Center), licensed under CC Attribution-Share Alike 2.1 Japan. The meshes were simplified, grouped and slightly edited for this app.")
                     .font(.footnote)
@@ -86,6 +92,19 @@ struct SettingsView: View {
             Text("In Iron Log, use Export JSON, then send that file to this phone. Importing it adds your history without removing anything here.")
         }
     }
+
+    #if DEBUG
+    /// Switches for development. Debug builds only, so they never reach a release build.
+    private var developer: some View {
+        Section {
+            Toggle("Show ad when the app opens", isOn: $showsLaunchAd)
+        } header: {
+            Text("Developer")
+        } footer: {
+            Text("Takes effect the next time the app starts. This section only appears in debug builds.")
+        }
+    }
+    #endif
 
     private func read(_ result: Result<URL, Error>) {
         do {
