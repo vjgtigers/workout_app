@@ -64,15 +64,19 @@ struct HistoryView: View {
 struct LogDetailView: View {
     @Environment(WorkoutStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(\.dismiss) private var dismiss
 
     let logID: UUID
     @State private var draft: WorkoutLog?
+    @State private var isConfirmingDelete = false
 
     var body: some View {
         if let log = store.data.logs.first(where: { $0.id == logID }) {
             Group {
                 if draft != nil {
-                    LogEditor(log: Binding(get: { self.draft ?? log }, set: { self.draft = $0 }))
+                    LogEditor(log: Binding(get: { self.draft ?? log }, set: { self.draft = $0 })) {
+                        isConfirmingDelete = true
+                    }
                 } else {
                     summary(log)
                 }
@@ -89,6 +93,15 @@ struct LogDetailView: View {
                 } else {
                     Button("Edit") { draft = log }
                 }
+            }
+            .confirmationDialog("Delete this workout?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    draft = nil
+                    store.deleteLog(log.id)
+                    dismiss()
+                }
+            } message: {
+                Text("\(log.name), \(log.day.shortText). This cannot be undone.")
             }
         } else {
             ContentUnavailableView("Workout deleted", systemImage: "trash")
@@ -146,6 +159,8 @@ struct LogDetailView: View {
 
 private struct LogEditor: View {
     @Binding var log: WorkoutLog
+    /// Asks the screen to confirm and delete this workout.
+    let onDelete: () -> Void
 
     var body: some View {
         Form {
@@ -192,6 +207,9 @@ private struct LogEditor: View {
                     }
                     .buttonStyle(.borderless)
                 }
+            }
+            Section {
+                Button("Delete workout", role: .destructive, action: onDelete)
             }
         }
         .keyboardDoneBar()

@@ -123,6 +123,11 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Delete from the History editor (2026-12-09):** tapping Edit on a past workout now ends with a red "Delete
+  workout" button. It asks "Delete this workout?" first (same wording as the swipe-to-delete in the list), then
+  removes the saved workout with the existing `store.deleteLog`, drops any unsaved edits and goes back to the
+  list. The swipe action is unchanged. The store was not touched, so there is no new test; the screen has only
+  been parsed, not built or run.
 - **Body tab with nothing highlighted (2026-12-09):** the Muscles mode before a muscle is picked (and This week
   before anything is logged) drew every muscle in a reddish pink, `BodyColors.resting`, which read as a pink
   screen. `resting` is now the same plain grey as `unused`, so the body shows neutral and picking a muscle just
