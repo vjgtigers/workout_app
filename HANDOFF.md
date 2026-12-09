@@ -123,13 +123,26 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Workout recap (2026-12-09):** saving a workout from the finish sheet now swaps the workout screen for a
+  recap (`WorkoutApp/Session/WorkoutRecapView.swift`, held in `SessionView.finishedLog`; the finish sheet passes
+  the saved log back). It shows "Workout complete", the name, date and duration; tiles for exercises, finished
+  sets and volume (weight × reps in the workout's unit; reps instead when nothing had weight, nothing for timed
+  holds); a "Compared with <date>" card against the newest earlier workout with exactly the same blocks (volume as
+  a rounded percent, or reps when either side has no weight, then sets; green up, orange down, grey same); and the
+  body with this workout's muscles highlighted. A full-width Done button (52 pt tall, 24 pt side margins) is pinned
+  at the bottom; it switches to the Today tab and closes the workout screen. The numbers come from
+  `WorkoutRecap` (core, `WorkoutRecap.swift`). History's workout page has "Show recap", which opens the same
+  screen in a sheet whose Done just closes it. Personal records are not on it; that feature is not built yet.
+  `testRecapAddsUpTheWorkoutAndComparesWithTheLastSameWorkout` is written and its cases passed standalone; the recap
+  screen type-checks against the iOS 17 SDK with stand-ins for the store and body view; `SessionView`,
+  `SessionSheets` and `HistoryView` only parse. Not run.
 - **Set-done haptic and rating prompt (2026-12-09):** ticking a set done in the workout screen now gives a
   medium haptic tap (`.sensoryFeedback` on the set's done button in `ExerciseCard.swift`; unticking is silent;
   the existing buzz at the end of rest is unchanged). The App Store rating request (`WorkoutApp/App/ReviewPrompt.swift`,
   `.reviewPrompt()` on the TabView in `RootView`) runs 2 seconds after a workout is finished, once the workout
   screen has closed, when `ReviewRules.shouldAsk` allows it: at least 3 workouts in History (imported ones count)
   and not already asked for this app version (`@AppStorage("lastReviewPromptVersion")`). `AppRouter.finishedWorkouts`
-  is bumped by `SessionView` when the finish sheet saves. iOS also limits real prompts to a few a year and never
+  is bumped by `SessionView` when Done closes the recap that follows Save, so the request waits until then. iOS also limits real prompts to a few a year and never
   shows them in TestFlight; development builds always show it. The rule's test is written and passed standalone;
   the haptic and StoreKit calls type-check in a stand-in file against the iOS 17 SDK; the real screens only parse.
 - **Launch ad timing (2026-12-09, the user's plan):** no ad for the first weeks of training, then one ad when

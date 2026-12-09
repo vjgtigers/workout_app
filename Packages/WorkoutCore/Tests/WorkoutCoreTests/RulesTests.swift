@@ -299,6 +299,49 @@ final class RulesTests: XCTestCase {
         XCTAssertTrue(ReviewRules.shouldAsk(workoutsLogged: enough + 5, lastAskedVersion: "1.0", currentVersion: "1.1"))
     }
 
+    func testRecapAddsUpTheWorkoutAndComparesWithTheLastSameWorkout() {
+        // Each helper log has 50 lb × reps and 55 lb × (reps - 1).
+        let older = log(on: "2026-11-25", blocks: ["upper-a"], reps: 10)
+        let other = log(on: "2026-12-04", blocks: ["upper-b"], reps: 12)
+        let last = log(on: "2026-12-02", blocks: ["upper-a"], reps: 8)
+        var today = log(on: "2026-12-09", blocks: ["upper-a"], reps: 10)
+        today.exercises[0].sets.append(LoggedSet(weight: 60, reps: 5, isDone: false))
+        let history = [today, other, last, older]
+
+        let recap = WorkoutRecap(log: today, history: history)
+        XCTAssertEqual(recap.exerciseCount, 1)
+        XCTAssertEqual(recap.setCount, 2, "an unfinished set does not count")
+        XCTAssertEqual(recap.volume, 50 * 10 + 55 * 9)
+        XCTAssertEqual(recap.reps, 19)
+        // The newest earlier workout with the same blocks, not the newest workout of any kind.
+        XCTAssertEqual(recap.previousDay, day("2026-12-02"))
+        // 995 against 50 × 8 + 55 × 7 = 785 is 26.75% more.
+        XCTAssertEqual(recap.changes.map(\.text), ["27% more volume", "Same number of sets"])
+        XCTAssertEqual(recap.changes.map(\.direction), [.up, .same])
+
+        let first = WorkoutRecap(log: older, history: history)
+        XCTAssertNil(first.previousDay, "nothing earlier to compare with")
+        XCTAssertTrue(first.changes.isEmpty)
+
+        // A workout in kilograms is compared with one in pounds after converting it.
+        var metric = log(on: "2026-12-16", blocks: ["upper-a"], reps: 8)
+        metric.unit = .kg
+        metric.exercises[0].sets = [LoggedSet(weight: 20, reps: 8)]
+        let lighter = WorkoutRecap(log: metric, history: history + [metric])
+        XCTAssertEqual(lighter.previousDay, day("2026-12-09"))
+        XCTAssertEqual(lighter.changes.map(\.text), ["65% less volume", "1 fewer set"])
+        XCTAssertEqual(lighter.changes.map(\.direction), [.down, .down])
+
+        // Without any weight, reps are compared instead of volume.
+        var bodyweight = log(on: "2026-12-10", blocks: ["home-upper"], reps: 15)
+        bodyweight.exercises[0].sets = [LoggedSet(reps: 15), LoggedSet(reps: 12), LoggedSet(reps: 10)]
+        var earlier = log(on: "2026-12-03", blocks: ["home-upper"], reps: 15)
+        earlier.exercises[0].sets = [LoggedSet(reps: 12), LoggedSet(reps: 12)]
+        let push = WorkoutRecap(log: bodyweight, history: [bodyweight, earlier])
+        XCTAssertEqual(push.volume, 0)
+        XCTAssertEqual(push.changes.map(\.text), ["13 more reps", "1 more set"])
+    }
+
     func testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone() throws {
         let library = Library(data: AppData())
         let block = try XCTUnwrap(library.block("home-upper"))

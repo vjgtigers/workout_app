@@ -69,6 +69,7 @@ struct LogDetailView: View {
     let logID: UUID
     @State private var draft: WorkoutLog?
     @State private var isConfirmingDelete = false
+    @State private var isShowingRecap = false
 
     var body: some View {
         if let log = store.data.logs.first(where: { $0.id == logID }) {
@@ -129,14 +130,21 @@ struct LogDetailView: View {
                     }
                 }
             }
-            if !repeatableBlocks(log).isEmpty {
-                Section {
+            Section {
+                Button("Show recap", systemImage: "chart.bar.fill") { isShowingRecap = true }
+                if !repeatableBlocks(log).isEmpty {
                     Button("Repeat this workout", systemImage: "arrow.clockwise") {
                         repeatWorkout(log)
                     }
                 }
             }
             MusclePreviewSection(exercises: log.exercises.compactMap { store.library.exercise($0.exerciseID) })
+        }
+        .sheet(isPresented: $isShowingRecap) {
+            WorkoutRecapView(log: log) { isShowingRecap = false }
+                .environment(store)
+                // Dragging turns the body, so it must not also pull the sheet closed.
+                .interactiveDismissDisabled()
         }
     }
 

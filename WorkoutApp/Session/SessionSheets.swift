@@ -6,7 +6,8 @@ struct FinishSheet: View {
     @Environment(WorkoutStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
-    let onSaved: () -> Void
+    /// Receives the saved workout, for the recap.
+    let onSaved: (WorkoutLog) -> Void
     @State private var minutes: Double?
     @State private var routineName = ""
     @State private var alsoSaveRoutine = false
@@ -60,9 +61,9 @@ struct FinishSheet: View {
             if alsoSaveRoutine {
                 try store.saveRoutine(name: routineName, blocks: store.currentStack())
             }
-            try store.finishSession(durationMinutes: minutes.map { Int($0) }.flatMap { $0 > 0 ? $0 : nil })
+            let log = try store.finishSession(durationMinutes: minutes.map { Int($0) }.flatMap { $0 > 0 ? $0 : nil })
             dismiss()
-            onSaved()
+            onSaved(log)
         } catch {
             store.errorMessage = error.localizedDescription
         }

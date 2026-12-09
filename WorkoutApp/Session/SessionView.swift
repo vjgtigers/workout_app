@@ -13,11 +13,16 @@ struct SessionView: View {
     @State private var isConfirmingDiscard = false
     @State private var isShowingMuscles = false
     @State private var routineName = ""
+    /// Set by Save. The recap then replaces the workout until Done is tapped.
+    @State private var finishedLog: WorkoutLog?
 
     var body: some View {
         NavigationStack {
             Group {
-                if let session = store.session {
+                if let finishedLog {
+                    WorkoutRecapView(log: finishedLog, isJustFinished: true) { closeRecap() }
+                        .toolbar(.hidden, for: .navigationBar)
+                } else if let session = store.session {
                     content(session)
                 } else {
                     ContentUnavailableView("No workout in progress", systemImage: "figure.cooldown")
@@ -34,9 +39,8 @@ struct SessionView: View {
                 MuscleSheet(title: store.session?.title ?? "Workout", exercises: sessionExercises)
             }
             .sheet(isPresented: $isFinishing) {
-                FinishSheet {
-                    router.finishedWorkouts += 1
-                    dismiss()
+                FinishSheet { log in
+                    finishedLog = log
                 }
                     .environment(store)
             }
@@ -163,6 +167,13 @@ struct SessionView: View {
         } catch {
             store.errorMessage = error.localizedDescription
         }
+    }
+
+    /// Done on the recap: back to the Today tab, where the next workout starts.
+    private func closeRecap() {
+        router.tab = .today
+        router.finishedWorkouts += 1
+        dismiss()
     }
 }
 
