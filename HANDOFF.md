@@ -33,7 +33,7 @@ Read this first if you are resuming. Last updated: after the 3D body view, READM
 | Downloads? | Both approved, "they need to be stored inside the antigravity folder somewhere. they cant go on the C drive" |
 | Is the other chat stopped? | Yes |
 
-Assumptions I told the user (they did not object): iOS 17+, keep the to-do list and measurements,
+Assumptions I told the user (they did not object): iOS 17+, keep measurements (the to-do list was dropped later, see below),
 add an importer for Iron Log's exported JSON, never read their logged data.
 
 ## What the other chat had done
@@ -104,7 +104,7 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
 - **Keyboard on the workout screen (2026-12-09):** the number pads have no Return key and the only way
   out was a `.keyboard` toolbar Done that SwiftUI can leave out. `keyboardDoneBar()` (in `NumberField.swift`)
   now puts a Done button above the keyboard whenever it is open, driven by the keyboard notifications; it
-  is on `SessionView` (replacing that toolbar item), `FinishSheet`, the new-measurement and task forms and the
+  is on `SessionView` (replacing that toolbar item), `FinishSheet`, the new-measurement form and the
   past-workout editor in History (replacing its toolbar item too). Every screen with a number pad has it; the
   other text boxes have a Return key.
   Parsed only (`swiftc -parse`); not built and not run, the user runs the app.
@@ -123,6 +123,14 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Daily to-do removed (2026-12-09, on request: the app is only for working out):** the More tab link, the
+  Today tab section, `TodoView.swift`, the store's to-do functions, the Iron Log importer's reading of to-dos and
+  the tests for them are gone. `AppData.todos` and the `TodoItem`, `TodoCategory` and `TodoTier` types stay on
+  purpose, unread and unwritten, so a saved file or backup made before this still loads and its to-dos are not
+  deleted by the next save. To delete the data too, remove those four things and the `todos` key in
+  `AppData.swift`; old files still decode, since unknown keys are ignored. Checked with a standalone compile
+  of the package without `WorkoutStore.swift` (import fixture and a saved file with a to-do); the XCTests and the
+  screens only parse.
 - **Progress tab "Best set" (2026-12-09):** the summary row that said "Best weight" is now "Best set", the finished set
   with the highest weight times reps (`Training.bestSet`, `BestSet`; ties go to the heavier set, then the newer
   session; kg is converted to the display unit first; sets not marked done are ignored; a set with no weight
@@ -148,7 +156,7 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
 
 ### Features written (all of the user's request)
 - Stacked blocks in one session, saved workouts ("routines") with a Workouts tab, Today suggestion,
-  history, charts, measurements, to-do, schedule, Iron Log import and backup.
+  history, charts, measurements, schedule, Iron Log import and backup.
 - 3D body (`Body/`): This week heat map, Workouts, Muscles; Deep and Skin toggles; "Muscles worked"
   sheets from exercises, workouts, history and the running session.
 

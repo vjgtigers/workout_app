@@ -32,7 +32,7 @@ struct SettingsView: View {
         ) { bytes in
             Button("Replace my data", role: .destructive) { runImport(bytes) }
         } message: { _ in
-            Text("Your current workouts, measurements and to-dos will be overwritten.")
+            Text("Your current workouts and measurements will be overwritten.")
         }
     }
 

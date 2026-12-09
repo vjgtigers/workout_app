@@ -408,49 +408,6 @@ public final class WorkoutStore {
         change { $0.measurements.removeAll { $0.id == id } }
     }
 
-    // MARK: - To-dos
-
-    /// Creates a to-do, or replaces the one with the same id.
-    public func saveTodo(_ todo: TodoItem) throws {
-        var saved = todo
-        saved.text = todo.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !saved.text.isEmpty else { throw StoreError.missingName }
-        saved.estimatedMinutes = todo.estimatedMinutes.flatMap { $0 > 0 ? min($0, 720) : nil }
-        change { data in
-            if let index = data.todos.firstIndex(where: { $0.id == saved.id }) {
-                data.todos[index] = saved
-            } else {
-                data.todos.append(saved)
-            }
-        }
-    }
-
-    public func deleteTodo(_ id: UUID) {
-        change { $0.todos.removeAll { $0.id == id } }
-    }
-
-    /// Open tasks first, then must-dos before bonuses, then in the order added.
-    public func todos(on day: Day) -> [TodoItem] {
-        data.todos.filter { $0.day == day }.sorted { first, second in
-            if first.isDone != second.isDone { return !first.isDone }
-            if first.tier != second.tier { return first.tier == .floor }
-            return first.createdAt < second.createdAt
-        }
-    }
-
-    /// Moves unfinished tasks to the next day and returns how many moved.
-    @discardableResult
-    public func carryOverTodos(from day: Day) -> Int {
-        let open = Set(data.todos.filter { $0.day == day && !$0.isDone }.map(\.id))
-        guard !open.isEmpty else { return 0 }
-        change { data in
-            for index in data.todos.indices where open.contains(data.todos[index].id) {
-                data.todos[index].day = day.adding(days: 1)
-            }
-        }
-        return open.count
-    }
-
     // MARK: - Schedule
 
     public func setSchedule(_ schedule: TrainingSchedule) {

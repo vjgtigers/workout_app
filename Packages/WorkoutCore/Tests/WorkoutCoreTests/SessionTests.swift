@@ -176,19 +176,4 @@ final class SessionTests: XCTestCase {
         let keptURL = folder.appendingPathComponent(try XCTUnwrap(kept))
         XCTAssertEqual(try String(contentsOf: keptURL, encoding: .utf8), "not json")
     }
-
-    func testTodosCarryOverAndSort() throws {
-        let clock = TestClock("2026-12-07")
-        let store = makeStore(clock)
-        let today = store.today
-        try store.saveTodo(TodoItem(day: today, text: "bonus", tier: .bonus, createdAt: clock.now))
-        try store.saveTodo(TodoItem(day: today, text: "done", isDone: true, createdAt: clock.now))
-        try store.saveTodo(TodoItem(day: today, text: "floor", estimatedMinutes: 900, createdAt: clock.now))
-
-        XCTAssertEqual(store.todos(on: today).map(\.text), ["floor", "bonus", "done"])
-        XCTAssertEqual(store.todos(on: today)[0].estimatedMinutes, 720)
-        XCTAssertEqual(store.carryOverTodos(from: today), 2)
-        XCTAssertEqual(store.todos(on: today.adding(days: 1)).count, 2)
-        XCTAssertThrowsError(try store.saveTodo(TodoItem(day: today, text: "  ", createdAt: clock.now)))
-    }
 }

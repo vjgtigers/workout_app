@@ -46,7 +46,7 @@ final class ImportTests: XCTestCase {
 
         let message = try store.importData(export)
 
-        XCTAssertEqual(message, "Added 3 workouts, 1 measurements, 1 to-dos and 1 custom blocks.")
+        XCTAssertEqual(message, "Added 3 workouts, 1 measurements and 1 custom blocks.")
         XCTAssertEqual(store.data.logs.map(\.day.description), ["2026-11-05", "2026-11-04", "2026-11-02"])
         XCTAssertEqual(store.data.logs.map(\.blockIDs), [["ironlog-arms-day-1"], ["upper-a"], ["forearm-b"]])
         XCTAssertEqual(store.data.logs[1].exercises[0].exerciseID, "flat-dumbbell-press")
@@ -54,7 +54,8 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(store.library.exercise("skull-crusher")?.name, "Skull crusher")
         XCTAssertEqual(store.library.block("ironlog-arms-day-1")?.items.first?.sets, 4)
         XCTAssertEqual(store.data.measurements[0].proteinGrams, 140)
-        XCTAssertEqual(store.data.todos[0].tier, .bonus)
+        // The export still contains to-dos; they are not brought across now that the app has none.
+        XCTAssertTrue(store.data.todos.isEmpty)
         XCTAssertEqual(store.data.settings.weightUnit, .kg)
         XCTAssertEqual(store.data.settings.lengthUnit, .centimeters)
         XCTAssertEqual(store.data.settings.forearmPhase, .standard)
@@ -68,7 +69,7 @@ final class ImportTests: XCTestCase {
 
         let message = try store.importData(export)
 
-        XCTAssertEqual(message, "Added 0 workouts, 0 measurements, 0 to-dos and 0 custom blocks.")
+        XCTAssertEqual(message, "Added 0 workouts, 0 measurements and 0 custom blocks.")
         XCTAssertEqual(store.data, first)
     }
 

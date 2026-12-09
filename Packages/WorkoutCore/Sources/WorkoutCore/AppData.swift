@@ -34,6 +34,8 @@ public struct AppData: Codable, Hashable {
     public var logs: [WorkoutLog]
     /// Newest first.
     public var measurements: [BodyMeasurement]
+    /// The daily to-do list was removed from the app. The stored items are kept, unread, so saved
+    /// data and backups from before the removal are not lost on the next save.
     public var todos: [TodoItem]
 
     public init() {

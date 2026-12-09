@@ -18,7 +18,7 @@ and Save button, even though the forearm plan says to do it at the end of an upp
 - Mid-workout you can add another block, add an exercise, reorder blocks, or minimize the workout
   and keep browsing; a bar above the tab bar returns to it.
 - Everything else from Iron Log is kept: ramp-up and standard phases, reps-in-reserve targets,
-  "ready to progress" hints, last-time numbers, progress charts, measurements, the daily to-do list,
+  "ready to progress" hints, last-time numbers, progress charts, measurements,
   the schedule, kg/lb, and JSON import/backup.
 
 ## 3D body

@@ -21,11 +21,6 @@ struct MoreView: View {
                     Label("Schedule", systemImage: "calendar")
                 }
                 NavigationLink {
-                    TodoView()
-                } label: {
-                    Label("Daily to-do", systemImage: "checklist")
-                }
-                NavigationLink {
                     SettingsView()
                 } label: {
                     Label("Settings and backup", systemImage: "gearshape")

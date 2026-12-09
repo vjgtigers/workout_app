@@ -3,11 +3,10 @@ import Foundation
 public struct ImportSummary: Equatable {
     public var workouts = 0
     public var measurements = 0
-    public var todos = 0
     public var customBlocks = 0
 
     public var description: String {
-        "Added \(workouts) workouts, \(measurements) measurements, \(todos) to-dos and \(customBlocks) custom blocks."
+        "Added \(workouts) workouts, \(measurements) measurements and \(customBlocks) custom blocks."
     }
 }
 
@@ -35,7 +34,6 @@ public enum IronLogImporter {
         let blockIDs = importCustomPlans(export.plans, into: &data, summary: &summary)
         importLogs(export.logs ?? [], blockIDs: blockIDs, into: &data, now: now, summary: &summary)
         importMeasurements(export.measurements ?? [], into: &data, now: now, summary: &summary)
-        importTodos(export.todos ?? [], into: &data, now: now, summary: &summary)
         importSettings(export, into: &data)
         data.sortRecords()
         return summary
@@ -157,25 +155,6 @@ public enum IronLogImporter {
                 notes: entry.notes ?? "", createdAt: timestamp(entry.createdAt) ?? now
             ))
             summary.measurements += 1
-        }
-    }
-
-    private static func importTodos(
-        _ todos: [Export.Todo], into data: inout AppData, now: Date, summary: inout ImportSummary
-    ) {
-        var existing = Set(data.todos.map(\.id))
-        for entry in todos {
-            guard let day = entry.date.flatMap(Day.init), let text = nonEmpty(entry.text) else { continue }
-            let id = stableID(entry.id, fallback: "\(day)|\(text)|\(entry.createdAt ?? "")")
-            guard existing.insert(id).inserted else { continue }
-            data.todos.append(TodoItem(
-                id: id, day: day, text: text,
-                category: TodoCategory(rawValue: entry.category ?? "") ?? .productivity,
-                tier: entry.tier == TodoTier.bonus.rawValue ? .bonus : .floor,
-                estimatedMinutes: entry.estimatedMin?.int, isDone: entry.done ?? false,
-                createdAt: timestamp(entry.createdAt) ?? now
-            ))
-            summary.todos += 1
         }
     }
 
@@ -328,22 +307,10 @@ private struct Export: Decodable {
         let createdAt: String?
     }
 
-    struct Todo: Decodable {
-        let id: String?
-        let date: String?
-        let text: String?
-        let category: String?
-        let tier: String?
-        let estimatedMin: LooseNumber?
-        let done: Bool?
-        let createdAt: String?
-    }
-
     /// Required, which is what tells an Iron Log export apart from other JSON.
     let plans: [Plan]
     let settings: Settings?
     let upperBody: UpperBody?
     let logs: [Log]?
     let measurements: [Measurement]?
-    let todos: [Todo]?
 }

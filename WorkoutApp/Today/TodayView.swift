@@ -11,7 +11,6 @@ struct TodayView: View {
                 SuggestionSection()
                 savedWorkouts
                 upcoming
-                todoSummary
             }
             .navigationTitle("Today")
             .activeWorkoutBar()
@@ -55,20 +54,6 @@ struct TodayView: View {
                             Text(entry.day.relativeText(to: store.today))
                         }
                     }
-                }
-            }
-        }
-    }
-
-    private var todoSummary: some View {
-        let todos = store.todos(on: store.today)
-        let open = todos.filter { !$0.isDone }
-        return Section("To-do") {
-            NavigationLink {
-                TodoView()
-            } label: {
-                LabeledContent("Today's list") {
-                    Text(todos.isEmpty ? "Nothing planned" : "\(open.count) of \(todos.count) left")
                 }
             }
         }
