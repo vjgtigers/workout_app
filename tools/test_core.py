@@ -2,6 +2,7 @@
 
     python tools/test_core.py          builds and tests Packages/WorkoutCore
     python tools/test_core.py --parse  also syntax-checks the SwiftUI sources (no type checking)
+                                       and checks the Xcode project file
 
 On a Mac, use `swift test` inside Packages/WorkoutCore instead.
 """
@@ -13,7 +14,10 @@ from pathlib import Path
 
 DISTRO = "workout-app-swift"
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE = ["Packages/WorkoutCore", "tools/muscle_map.json", "WorkoutApp"]
+INCLUDE = [
+    "Packages/WorkoutCore", "WorkoutApp", "WorkoutApp.xcodeproj",
+    "tools/muscle_map.json", "tools/check_project.swift",
+]
 SKIP_NAMES = {".build", ".swiftpm", "__pycache__"}
 
 
@@ -45,6 +49,7 @@ def main():
             "echo '--- syntax check of app sources'",
             "find WorkoutApp -name '*.swift' | sort | xargs swiftc -parse 2>&1",
             "echo \"parsed $(find WorkoutApp -name '*.swift' | wc -l) app files\"",
+            "swift tools/check_project.swift /work/repo 2>&1",
         ]
     result = subprocess.run(
         ["wsl", "-d", DISTRO, "--exec", "sh", "-c", "\n".join(script)], input=bundle()
