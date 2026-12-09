@@ -72,8 +72,17 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   compiled and tested on Swift 6.1.3 Linux, **40 tests, 0 failures, 0 skipped**. Run with
   `python -B tools/test_core.py`. One test loads the shipped `body.bodymesh`.
 - Body model: `tools/build_body_model.py` builds `WorkoutApp/Resources/body.bodymesh` (103 parts,
-  337,573 muscle and 69,625 skin triangles, 3.5 MB) in about a minute. Previews were rendered and
+  287,484 muscle and 69,625 skin triangles, 3.2 MB) in about a minute. Previews were rendered and
   looked at with `python -I -B tools/render_body_preview.py <output-dir> [muscle ...]`.
+- **Dark triangles on the muscles (fixed 2026-12-09, on the Mac):** mesh simplification had left about
+  12% of the muscle triangles inside out, mostly as back-to-back pairs from collapsed thin sheets. SceneKit
+  lights a back-facing triangle with its smooth normal reversed, so any that surfaced drew as a dark
+  triangle (the Python preview does not show it: it ignores winding). `tools/mesh_cleanup.py` removes them;
+  `build_body_model.py` runs it on every muscle and `tools/repair_body_model.py` applied it to the shipped
+  file, because the source meshes (`downloads\`, gitignored) are not on the Mac. 50,089 triangles removed.
+  `testShippedMusclesHaveNoInsideOutTriangles` guards it. Checked with offscreen SceneKit renders of
+  the shipped file, not yet on a device. **The build-script change itself has not been run**, since it
+  needs the source meshes; the repair tool runs the same function on the finished file.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files

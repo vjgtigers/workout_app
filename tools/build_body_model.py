@@ -1,8 +1,10 @@
 """Build WorkoutApp/Resources/body.bodymesh from the downloaded BodyParts3D meshes.
 
 Each muscle mesh is welded, simplified, lightly smoothed and merged with the other meshes of the
-same muscle and side. BodyParts3D uses millimetres with z up and the front toward -y; the app
-uses metres with y up and the front toward +z, keeping the body's own left on +x.
+same muscle and side. Simplifying turns some triangles inside out, so the finished muscles have
+those removed (mesh_cleanup.py); left in, they show as dark triangles. BodyParts3D uses
+millimetres with z up and the front toward -y; the app uses metres with y up and the front toward
++z, keeping the body's own left on +x.
 
 Usage: python -I -B tools/build_body_model.py
 The file layout is documented in BodyMesh.swift.
@@ -19,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))  # `python -I` leaves the script's folder off the path.
 
 from bodyparts3d import select_parts  # noqa: E402
+from mesh_cleanup import remove_inverted_faces  # noqa: E402
 
 DATA_DIR = ROOT / "downloads" / "bodyparts3d"
 OUTPUT = ROOT / "WorkoutApp" / "Resources" / "body.bodymesh"
@@ -373,6 +376,8 @@ def main():
         if number % 20 == 0:
             print(f"  simplified {number}/{len(groups)} muscle groups", flush=True)
     uncover_rectus(meshes)
+    for key, (vertices, faces) in meshes.items():
+        meshes[key] = remove_inverted_faces(vertices, faces)
     parts = [(*key, to_app_axes(vertices, floor, depth_center), faces) for key, (vertices, faces) in meshes.items()]
     parts.append(("skin", "center", to_app_axes(skin_vertices, floor, depth_center), skin_faces))
 

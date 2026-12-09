@@ -80,4 +80,32 @@ final class BodyMeshTests: XCTestCase {
         XCTAssertGreaterThan(meanHeight(.rectusAbdominis), meanHeight(.soleus))
         XCTAssertGreaterThan(meanDepth(.rectusAbdominis), meanDepth(.spinalErectors), "front is +z")
     }
+
+    /// A triangle that faces against its own corners' smooth normals is lit from the wrong side and
+    /// draws as a dark speck, so the shipped muscles must have none (`tools/repair_body_model.py`).
+    func testShippedMusclesHaveNoInsideOutTriangles() throws {
+        let url = repositoryRoot.appendingPathComponent("WorkoutApp/Resources/body.bodymesh")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "model not generated yet")
+
+        let mesh = try BodyMesh(data: Data(contentsOf: url))
+
+        for part in mesh.parts where part.muscle != nil {
+            var insideOut = 0
+            for start in stride(from: 0, to: part.indices.count, by: 3) {
+                let corners = (0..<3).map { Int(part.indices[start + $0]) }
+                let first = part.positions[corners[1]] - part.positions[corners[0]]
+                let second = part.positions[corners[2]] - part.positions[corners[0]]
+                let face = SIMD3<Float>(
+                    first.y * second.z - first.z * second.y,
+                    first.z * second.x - first.x * second.z,
+                    first.x * second.y - first.y * second.x
+                )
+                let length = (face * face).sum().squareRoot()
+                let smooth = corners.reduce(SIMD3<Float>.zero) { $0 + part.normals[$1] }
+                // A little slack for rounding in 32-bit floats.
+                if length > 0, (face * smooth).sum() / length < -0.001 { insideOut += 1 }
+            }
+            XCTAssertEqual(insideOut, 0, "\(part.id) has inside-out triangles")
+        }
+    }
 }

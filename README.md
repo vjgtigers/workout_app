@@ -58,7 +58,7 @@ already present are skipped, so importing twice is safe).
 | --- | --- |
 | `Packages/WorkoutCore` | Models, built-in programs, training rules, scheduling, saved-data store, importer, mesh reader and highlight rules. Foundation only, fully unit tested. |
 | `WorkoutApp` | SwiftUI screens (thin) and the SceneKit body view (`Body/BodyModel.swift`, `Body/BodyScene.swift` are the only SceneKit files). |
-| `WorkoutApp/Resources/body.bodymesh` | The generated 3D model (3.5 MB). |
+| `WorkoutApp/Resources/body.bodymesh` | The generated 3D model (3.2 MB). |
 | `tools/` | Build and check scripts, described below. |
 | `HANDOFF.md` | Working notes for anyone continuing this project. |
 
@@ -70,6 +70,7 @@ already present are skipped, so importing twice is safe).
 | `python tools/typecheck_app.py` | Type-checks the SwiftUI app against hand-written stand-ins for Apple's frameworks. Useful, but only as accurate as those stand-ins. |
 | `python -I -B tools/bodyparts3d.py <dir> --download` | Downloads the source anatomy meshes (about 660 MB, hash-verified). |
 | `python -I -B tools/build_body_model.py` | Rebuilds `body.bodymesh` from those meshes. |
+| `python -I -B tools/repair_body_model.py [in [out]]` | Removes inside-out triangles from an existing `body.bodymesh` without the source meshes (a fresh build already does this). Safe to run twice. |
 | `python -I -B tools/render_body_preview.py <dir> [muscle ...]` | Draws the model to PNG files so it can be checked without a device. |
 
 ## Status
