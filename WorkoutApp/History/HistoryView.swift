@@ -194,11 +194,6 @@ private struct LogEditor: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { dismissKeyboard() }
-            }
-        }
+        .keyboardDoneBar()
     }
 }

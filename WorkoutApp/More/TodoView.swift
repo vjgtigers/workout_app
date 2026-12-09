@@ -170,6 +170,7 @@ private struct TodoForm: View {
                     .disabled(todo.text.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .keyboardDoneBar()
         }
         .storeErrorAlert()
     }

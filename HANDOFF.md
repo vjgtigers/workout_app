@@ -104,8 +104,9 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
 - **Keyboard on the workout screen (2026-12-09):** the number pads have no Return key and the only way
   out was a `.keyboard` toolbar Done that SwiftUI can leave out. `keyboardDoneBar()` (in `NumberField.swift`)
   now puts a Done button above the keyboard whenever it is open, driven by the keyboard notifications; it
-  is on `SessionView` (replacing that toolbar item) and `FinishSheet`. History still uses the toolbar
-  item, and Measurements and To-do have no Done at all, so `keyboardDoneBar()` would fit them too.
+  is on `SessionView` (replacing that toolbar item), `FinishSheet`, the new-measurement and task forms and the
+  past-workout editor in History (replacing its toolbar item too). Every screen with a number pad has it; the
+  other text boxes have a Return key.
   Parsed only (`swiftc -parse`); not built and not run, the user runs the app.
 - **Home Upper block and the Home program (2026-12-09):** `Catalog.homeUpper`, id `home-upper`, for dumbbells
   plus an adjustable bench: incline press, chest-supported row, flat press, one-arm row, seated shoulder

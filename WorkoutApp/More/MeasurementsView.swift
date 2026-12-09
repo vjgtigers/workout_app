@@ -130,6 +130,7 @@ private struct MeasurementForm: View {
                         .disabled(left == nil && right == nil)
                 }
             }
+            .keyboardDoneBar()
         }
         .storeErrorAlert()
     }
