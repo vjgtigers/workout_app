@@ -124,11 +124,11 @@ public enum Catalog {
         ]
     )
 
-    /// An upper-body day at home with only dumbbells and an adjustable bench. Its own program, not
-    /// "upper body", so it stays out of that program's weekly set target and ramp-up weeks.
+    /// An upper-body day at home with only dumbbells and an adjustable bench. It is in the home
+    /// program, not "upper body", so it stays out of that program's weekly set target and ramp-up weeks.
     private static let homeUpper = WorkoutBlock(
         id: "home-upper", name: "Home Upper: Dumbbells & Bench", shortName: "Home Upper",
-        focus: "Upper chest, back, shoulders, arms. Dumbbells and an adjustable bench", program: .custom,
+        focus: "Upper chest, back, shoulders, arms. Dumbbells and an adjustable bench", program: .home,
         items: [
             compound("incline-dumbbell-press", sets: 3, reps: 6...10),
             compound("chest-supported-row", sets: 3, reps: 8...12),

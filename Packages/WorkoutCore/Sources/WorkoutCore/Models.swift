@@ -86,7 +86,8 @@ public struct Prescription: Codable, Hashable, Identifiable {
 }
 
 public enum Program: String, Codable, CaseIterable, Identifiable {
-    case upperBody, forearm, custom
+    /// Workouts done at home with a few pieces of equipment. No ramp-up weeks and no weekly target.
+    case upperBody, forearm, home, custom
 
     public var id: String { rawValue }
 
@@ -94,6 +95,7 @@ public enum Program: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .upperBody: return "Upper body"
         case .forearm: return "Forearm"
+        case .home: return "Home"
         case .custom: return "Custom"
         }
     }

@@ -495,7 +495,7 @@ public final class WorkoutStore {
             switch program {
             case .upperBody: data.settings.upperBodyPhase = phase
             case .forearm: data.settings.forearmPhase = phase
-            case .custom: break
+            case .home, .custom: break
             }
         }
         guard let session = data.activeSession else { return }

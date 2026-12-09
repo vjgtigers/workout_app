@@ -237,7 +237,16 @@ final class RulesTests: XCTestCase {
         let library = Library(data: AppData())
         let block = try XCTUnwrap(library.block("home-upper"))
 
-        XCTAssertEqual(block.program, .custom, "its sets must not count toward the upper-body weekly target")
+        XCTAssertEqual(block.program, .home, "its sets must not count toward the upper-body weekly target")
+        XCTAssertEqual(library.blocks(in: .home).map(\.id), ["home-upper"])
+        XCTAssertFalse(library.blocks(in: .custom).contains { $0.id == "home-upper" })
+        // Home has no ramp-up weeks, and its reps-in-reserve hint is the standard upper-body one.
+        XCTAssertEqual(Training.phase(for: .home, on: Day("2026-12-09")!, data: AppData(), library: library), .standard)
+        XCTAssertEqual(Training.targetRIR(for: .home, phase: .standard), "2")
+        XCTAssertEqual(Training.weeklyTarget(for: .home, phase: .standard, library: library), "18")
+        // Home is listed before Custom, whose section ends with the "New block" link.
+        let order = Program.allCases
+        XCTAssertLessThan(try XCTUnwrap(order.firstIndex(of: .home)), try XCTUnwrap(order.firstIndex(of: .custom)))
         let trained = Set(library.exercises(in: block).flatMap(\.primaryMuscles))
         let upperBody: [Muscle] = [
             .upperChest, .lowerChest, .lats, .rhomboids, .middleTraps,

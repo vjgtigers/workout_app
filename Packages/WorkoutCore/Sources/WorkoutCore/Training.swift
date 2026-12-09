@@ -20,7 +20,7 @@ public enum Training {
         switch program {
         case .upperBody: return 14
         case .forearm: return 21
-        case .custom: return 0
+        case .home, .custom: return 0
         }
     }
 
@@ -29,7 +29,7 @@ public enum Training {
         switch program {
         case .upperBody: setting = data.settings.upperBodyPhase
         case .forearm: setting = data.settings.forearmPhase
-        case .custom: return .standard
+        case .home, .custom: return .standard
         }
 
         switch setting {
@@ -68,6 +68,7 @@ public enum Training {
         case (.upperBody, _): return "2"
         case (.forearm, .rampUp): return "2"
         case (.forearm, _): return "0–2"
+        case (.home, _): return "2"
         case (.custom, _): return "1–2"
         }
     }
@@ -77,7 +78,7 @@ public enum Training {
         switch program {
         case .upperBody: return 3
         case .forearm: return 2
-        case .custom: return nil
+        case .home, .custom: return nil
         }
     }
 
