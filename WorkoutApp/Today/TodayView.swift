@@ -10,7 +10,6 @@ struct TodayView: View {
             List {
                 SuggestionSection()
                 savedWorkouts
-                weekSummary
                 upcoming
                 todoSummary
             }
@@ -39,22 +38,6 @@ struct TodayView: View {
                 WorkoutBuilderView()
             } label: {
                 Label("Stack your own", systemImage: "square.stack.3d.up.fill")
-            }
-        }
-    }
-
-    private var weekSummary: some View {
-        Section("This week") {
-            ForEach([Program.upperBody, .forearm]) { program in
-                let library = store.library
-                let phase = Training.phase(for: program, on: store.today, data: store.data, library: library)
-                let done = Training.weeklySets(for: program, containing: store.today, logs: store.data.logs, library: library)
-                LabeledContent {
-                    Text("\(done) of \(Training.weeklyTarget(for: program, phase: phase, library: library)) sets")
-                } label: {
-                    Text(program.title)
-                    Text(phase.title)
-                }
             }
         }
     }

@@ -114,8 +114,7 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   Home above Custom). It was first made `.custom`, and kept out of `.upperBody` on
   purpose: `Training.weeklyTarget` sums every block of the program (41 sets for the Iron Log A, Legs and B
   days), so adding it there would have moved that target. Home has no ramp-up weeks (phase always
-  standard, no phase setting), the reps-in-reserve hint is 2, and it is not in the Today tab's "This
-  week" rows or the schedule; add a row there if you want its sets counted. The new exercises have no
+  standard, no phase setting), the reps-in-reserve hint is 2, and it is not in the schedule. The new exercises have no
   `guideURL`: the sandbox blocked the site, and no link was made up. Checked with a standalone compile of
   the package without `WorkoutStore.swift` (it needs the macro plugin, which the sandbox blocks), not with
   `swift test`; `testHomeUpperBlockCoversTheUpperBodyAndLeavesTheGymProgramAlone` is written but not run.
@@ -123,6 +122,10 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Today tab "This week" box removed (2026-12-09, on request):** it showed sets done out of the weekly target
+  (Upper body of 41, Forearm) and ignored Home blocks. `Training.weeklySets` and `Training.weeklyTarget` stay
+  in WorkoutCore, tested but no longer used by the app. If it comes back, a Home row should be a plain count
+  ("Home: 10 sets") shown once a Home set is logged. The Body tab's This week heat map is separate and stays.
 - Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
   `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
 - **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files
