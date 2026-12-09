@@ -10,6 +10,7 @@ struct SessionView: View {
     @State private var isFinishing = false
     @State private var isSavingRoutine = false
     @State private var isConfirmingDiscard = false
+    @State private var isShowingMuscles = false
     @State private var routineName = ""
 
     var body: some View {
@@ -27,6 +28,9 @@ struct SessionView: View {
             .sheet(isPresented: $isAddingBlocks) {
                 BlockPickerSheet()
                     .environment(store)
+            }
+            .sheet(isPresented: $isShowingMuscles) {
+                MuscleSheet(title: store.session?.title ?? "Workout", exercises: sessionExercises)
             }
             .sheet(isPresented: $isFinishing) {
                 FinishSheet { dismiss() }
@@ -125,6 +129,7 @@ struct SessionView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu("Options", systemImage: "ellipsis.circle") {
                 Button("Add a block", systemImage: "plus") { isAddingBlocks = true }
+                Button("Muscles worked", systemImage: "figure.arms.open") { isShowingMuscles = true }
                 Button("Save as workout", systemImage: "square.and.arrow.down") {
                     routineName = store.session?.title ?? ""
                     isSavingRoutine = true
@@ -143,6 +148,11 @@ struct SessionView: View {
             Spacer()
             Button("Done") { dismissKeyboard() }
         }
+    }
+
+    private var sessionExercises: [Exercise] {
+        let library = store.library
+        return (store.session?.blocks ?? []).flatMap(\.exercises).map { library.exerciseOrPlaceholder($0.exerciseID) }
     }
 
     private func saveRoutine() {

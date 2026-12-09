@@ -8,12 +8,12 @@ public enum BodyMeshError: Error, Equatable {
 }
 
 /// The 3D body written by `tools/build_body_model.py`.
-public struct BodyMesh {
-    public enum Side: String, Decodable {
+public struct BodyMesh: Sendable {
+    public enum Side: String, Decodable, Sendable {
         case left, right, center
     }
 
-    public struct Part: Identifiable {
+    public struct Part: Identifiable, Sendable {
         /// A `Muscle` raw value, or "skin".
         public let name: String
         public let side: Side

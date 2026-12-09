@@ -16,7 +16,7 @@ struct SettingsView: View {
             phases
             backup
             Section("Credits") {
-                Text("3D anatomy: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan. Meshes were simplified and grouped for this app.")
+                Text("3D anatomy: BodyParts3D, © The Database Center for Life Science (2008 Life Science Integrated Database Center), licensed under CC Attribution-Share Alike 2.1 Japan. The meshes were simplified, grouped and slightly edited for this app.")
                     .font(.footnote)
                 Link("License", destination: URL(string: "https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en")!)
             }

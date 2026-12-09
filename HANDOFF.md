@@ -1,6 +1,6 @@
 # HANDOFF: workout-app
 
-Read this first if you are resuming. Last updated: after the body model was generated (2026-12-08, America/New_York).
+Read this first if you are resuming. Last updated: after the 3D body view, README and type-check pass (2026-12-08, America/New_York).
 
 ## Goal (the user's original request)
 
@@ -64,43 +64,47 @@ upper-body or pull sessions.
 
 ## Status
 
+All planned work is written. **Nothing has been built by Xcode or run on a device.**
+
 ### Done and verified
-- git repo initialized on `main`.
-- 242 muscle STL files + skin STL downloaded; each matched its git blob hash (243 verified).
-- Swift 6.1 image downloaded (layer sha256 verified), imported as a WSL distro; `swift --version`
-  reports 6.1.3. No Windows drives are mounted inside the distro.
-
-- `Packages/WorkoutCore` (models, catalog, rules, store, importer, mesh parser): compiles on Swift
-  6.1.3 Linux; **37 tests pass, 1 skipped** (the shipped-model test, until the model is generated).
-  Run with `python -B tools/test_core.py`. Testing caught and fixed an exclusivity crash in
-  `toggleDone` and a precision loss in saved timestamps.
-- Not yet compiled by Xcode or run on Apple platforms.
-
-### Written, syntax-checked only (never type-checked or run)
-- `WorkoutApp.xcodeproj` (checked only by `tools/check_project.swift`) and SwiftUI screens (22 files): app shell and router, Today, workout library, block
-  stacker and editors, one session screen with rest timer, history, progress charts, measurements,
-  to-do, schedule, settings with import/backup. Calls were reviewed by hand against `WorkoutCore`,
-  and doubtful language patterns were compiled as small probes in WSL.
-- **`BodyTabView` and `MuscleSheet` are referenced but not written yet**, so the app cannot build.
-
-### Never testable on this PC
-- SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here
-  (`python -B tools/test_core.py --parse`); the first real build happens on the user's Mac.
-
-### Body model (done)
-- `tools/build_body_model.py` builds `WorkoutApp/Resources/body.bodymesh` (103 parts, about 338k
-  muscle and 70k skin triangles, 3.5 MB) in about a minute. All 37 tests pass, including the one that
-  loads this file. Previews were rendered and looked at with
-  `python -I -B tools/render_body_preview.py <output-dir> [muscle ...]`.
+- git repo on `main`, commits are local only (nothing pushed).
+- `Packages/WorkoutCore` (models, catalog, rules, store, importer, mesh parser, highlight rules):
+  compiled and tested on Swift 6.1.3 Linux, **40 tests, 0 failures, 0 skipped**. Run with
+  `python -B tools/test_core.py`. One test loads the shipped `body.bodymesh`.
+- Body model: `tools/build_body_model.py` builds `WorkoutApp/Resources/body.bodymesh` (103 parts,
+  337,573 muscle and 69,625 skin triangles, 3.5 MB) in about a minute. Previews were rendered and
+  looked at with `python -I -B tools/render_body_preview.py <output-dir> [muscle ...]`.
+- Xcode project file parses and every reference resolves (`tools/check_project.swift`, run by
+  `python -B tools/test_core.py --parse`, which also syntax-checks the 27 app files).
+- **Type-check against stand-ins:** `python -B tools/typecheck_app.py` compiles all 27 SwiftUI files
+  against hand-written stubs of SwiftUI, UIKit, SceneKit, Charts, UserNotifications
+  (`tools/stubs/`). It passes. That proves the app's own logic and its calls into WorkoutCore agree;
+  it does not prove Xcode accepts the code, because the stubs are written from memory of Apple's
+  signatures. It found real mistakes (a wrongly named property, an unused binding) and the skipped-
+  block state not resetting on Today.
 - Deliberate changes to the anatomy, **to mention to the user**: the groin of the skin outline is
   smoothed over (`SMOOTH_GROIN` turns that off), and the tendon sheets in front of rectus abdominis
   are removed so the abs can be highlighted.
 
-## Next steps, in order
+### Features written (all of the user's request)
+- Stacked blocks in one session, saved workouts ("routines") with a Workouts tab, Today suggestion,
+  history, charts, measurements, to-do, schedule, Iron Log import and backup.
+- 3D body (`Body/`): This week heat map, Workouts, Muscles; Deep and Skin toggles; "Muscles worked"
+  sheets from exercises, workouts, history and the running session.
 
-1. 3D body view (`BodyTabView`, `MuscleSheet`) with highlighting, wired to exercises, blocks and
-   weekly volume. Commit.
-2. README (build steps, attribution), final review.
+### Not verified (needs a Mac)
+- Real Xcode compile of the SwiftUI/SceneKit/Charts files; expect a few fixes.
+- That Xcode's synchronized folder group copies `body.bodymesh` into the app bundle. If the Body tab
+  says "body.bodymesh is not included in the app bundle", add it under Copy Bundle Resources.
+- 3D frame rate, gestures, layouts on small phones, notifications, haptics. No app icon.
+- Signing: choose a team and change the bundle id `local.antigravity.workoutapp`.
+
+## Next steps (if resuming)
+
+1. On the Mac: open `WorkoutApp.xcodeproj`, fix compile errors, run on a simulator, look over every
+   tab. Run the WorkoutCore tests.
+2. Optional: add the left-out muscles (needs the user's OK to download more) and an app icon.
+3. Optional: replace SceneKit with RealityKit (confined to `Body/BodyScene.swift` and `BodyModel.swift`).
 
 ## Approved downloads (all done, no background tasks running)
 

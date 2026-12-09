@@ -71,7 +71,7 @@ struct LogDetailView: View {
     var body: some View {
         if let log = store.data.logs.first(where: { $0.id == logID }) {
             Group {
-                if let draft {
+                if draft != nil {
                     LogEditor(log: Binding(get: { self.draft ?? log }, set: { self.draft = $0 }))
                 } else {
                     summary(log)

@@ -142,6 +142,7 @@ private struct SuggestionSection: View {
                     ),
                     in: store
                 )
+                skipped = []
             } label: {
                 Text("Start workout").frame(maxWidth: .infinity)
             }
@@ -150,5 +151,7 @@ private struct SuggestionSection: View {
         } header: {
             Text("Up next")
         }
+        // A block skipped once must not stay skipped when the same suggestion comes round again.
+        .onChange(of: suggestion.title) { skipped = [] }
     }
 }
