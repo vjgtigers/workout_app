@@ -2,7 +2,8 @@
 
 Each muscle mesh is welded, simplified, lightly smoothed and merged with the other meshes of the
 same muscle and side. Simplifying turns some triangles inside out, so the finished muscles have
-those removed (mesh_cleanup.py); left in, they show as dark triangles. BodyParts3D uses
+those removed (mesh_cleanup.py); left in, they show as dark triangles. The skin also loses the loose
+fins and flaps around it, which show through its see-through surface. BodyParts3D uses
 millimetres with z up and the front toward -y; the app uses metres with y up and the front toward
 +z, keeping the body's own left on +x.
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))  # `python -I` leaves the script's folder off the path.
 
 from bodyparts3d import select_parts  # noqa: E402
-from mesh_cleanup import remove_inverted_faces  # noqa: E402
+from mesh_cleanup import clean_closed_surface, remove_inverted_faces  # noqa: E402
 
 DATA_DIR = ROOT / "downloads" / "bodyparts3d"
 OUTPUT = ROOT / "WorkoutApp" / "Resources" / "body.bodymesh"
@@ -379,6 +380,8 @@ def main():
     for key, (vertices, faces) in meshes.items():
         meshes[key] = remove_inverted_faces(vertices, faces)
     parts = [(*key, to_app_axes(vertices, floor, depth_center), faces) for key, (vertices, faces) in meshes.items()]
+    # After `floor` and `depth_center` are taken, so the skin stays where it was.
+    skin_vertices, skin_faces = clean_closed_surface(skin_vertices, skin_faces)
     parts.append(("skin", "center", to_app_axes(skin_vertices, floor, depth_center), skin_faces))
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

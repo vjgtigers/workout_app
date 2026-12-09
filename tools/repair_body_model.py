@@ -1,8 +1,8 @@
-"""Remove the inside-out triangles from an existing body.bodymesh, without the source meshes.
+"""Remove stray triangles from an existing body.bodymesh, without the source meshes.
 
-build_body_model.py now does this itself, so a fresh build needs no repair. This is for a model that
-was built before that, when the BodyParts3D downloads are not at hand. The skin is left alone: it is
-drawn from the front only, so its few inside-out triangles never show.
+Muscles lose their inside-out triangles; the skin also loses the loose fins and flaps around it
+(see mesh_cleanup.py). build_body_model.py now does both itself, so a fresh build needs no repair.
+This is for a model that was built before that, when the BodyParts3D downloads are not at hand.
 
 Usage: python -I -B tools/repair_body_model.py [input [output]]
 Both default to WorkoutApp/Resources/body.bodymesh, so the file is repaired in place.
@@ -18,7 +18,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))  # `python -I` leaves the script's folder off the path.
 
-from mesh_cleanup import remove_inverted_faces  # noqa: E402
+from mesh_cleanup import clean_closed_surface, remove_inverted_faces  # noqa: E402
 
 MODEL = ROOT / "WorkoutApp" / "Resources" / "body.bodymesh"
 
@@ -58,21 +58,25 @@ def main():
     original = source.read_bytes()
     header, parts = read(original)
 
-    repaired, removed, total = [], 0, 0
+    repaired, muscles_before, muscles_after, skin_before, skin_after = [], 0, 0, 0, 0
     for entry, positions, faces in parts:
-        total += len(faces)
-        if entry["id"] != "skin":
-            # int16 units are fine as float coordinates: only the sign of each triangle matters.
-            kept, faces_kept = remove_inverted_faces(positions.astype(np.float64), faces)
-            removed += len(faces) - len(faces_kept)
-            if len(faces_kept) == 0:
-                raise SystemExit(f"{entry['id']} {entry['side']} would be left with no triangles")
-            positions, faces = kept.astype(np.int16), faces_kept
-        repaired.append((entry, positions, faces))
+        is_skin = entry["id"] == "skin"
+        clean = clean_closed_surface if is_skin else remove_inverted_faces
+        # int16 units are fine as float coordinates: only the shape of each triangle matters.
+        kept, cleaned = clean(positions.astype(np.float64), faces)
+        if len(cleaned) == 0:
+            raise SystemExit(f"{entry['id']} {entry['side']} would be left with no triangles")
+        if is_skin:
+            skin_before, skin_after = len(faces), len(cleaned)
+        else:
+            muscles_before, muscles_after = muscles_before + len(faces), muscles_after + len(cleaned)
+        repaired.append((entry, np.round(kept).astype(np.int16), cleaned))
 
     target.write_bytes(write(header, repaired))
-    print(f"removed {removed} of {total} triangles ({100 * removed / total:.1f}%); "
-          f"{len(original) / 1e6:.2f} MB -> {target.stat().st_size / 1e6:.2f} MB, wrote {target}")
+    print(f"muscles: {muscles_before} -> {muscles_after} triangles "
+          f"({100 * (muscles_before - muscles_after) / muscles_before:.1f}% removed)")
+    print(f"skin: {skin_before} -> {skin_after} triangles")
+    print(f"{len(original) / 1e6:.2f} MB -> {target.stat().st_size / 1e6:.2f} MB, wrote {target}")
 
 
 if __name__ == "__main__":

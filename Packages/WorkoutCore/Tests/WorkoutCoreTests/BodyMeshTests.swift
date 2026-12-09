@@ -84,28 +84,72 @@ final class BodyMeshTests: XCTestCase {
     /// A triangle that faces against its own corners' smooth normals is lit from the wrong side and
     /// draws as a dark speck, so the shipped muscles must have none (`tools/repair_body_model.py`).
     func testShippedMusclesHaveNoInsideOutTriangles() throws {
-        let url = repositoryRoot.appendingPathComponent("WorkoutApp/Resources/body.bodymesh")
-        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "model not generated yet")
-
-        let mesh = try BodyMesh(data: Data(contentsOf: url))
+        let mesh = try shippedMesh()
 
         for part in mesh.parts where part.muscle != nil {
-            var insideOut = 0
-            for start in stride(from: 0, to: part.indices.count, by: 3) {
-                let corners = (0..<3).map { Int(part.indices[start + $0]) }
-                let first = part.positions[corners[1]] - part.positions[corners[0]]
-                let second = part.positions[corners[2]] - part.positions[corners[0]]
-                let face = SIMD3<Float>(
-                    first.y * second.z - first.z * second.y,
-                    first.z * second.x - first.x * second.z,
-                    first.x * second.y - first.y * second.x
-                )
-                let length = (face * face).sum().squareRoot()
-                let smooth = corners.reduce(SIMD3<Float>.zero) { $0 + part.normals[$1] }
-                // A little slack for rounding in 32-bit floats.
-                if length > 0, (face * smooth).sum() / length < -0.001 { insideOut += 1 }
-            }
-            XCTAssertEqual(insideOut, 0, "\(part.id) has inside-out triangles")
+            XCTAssertEqual(insideOutTriangleCount(in: part), 0, "\(part.id) has inside-out triangles")
         }
+    }
+
+    /// The skin is drawn see-through, so loose fins and inside-out triangles on it show as specks.
+    /// It should be one closed surface with none of either.
+    func testShippedSkinIsOneCleanSurface() throws {
+        let mesh = try shippedMesh()
+        let skin = try XCTUnwrap(mesh.parts.first { $0.name == "skin" })
+
+        XCTAssertEqual(insideOutTriangleCount(in: skin), 0, "skin has inside-out triangles")
+        XCTAssertEqual(surfacePieceCount(of: skin.indices), 1, "skin has loose pieces")
+    }
+
+    private func shippedMesh() throws -> BodyMesh {
+        let url = repositoryRoot.appendingPathComponent("WorkoutApp/Resources/body.bodymesh")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: url.path), "model not generated yet")
+        return try BodyMesh(data: Data(contentsOf: url))
+    }
+
+    private func insideOutTriangleCount(in part: BodyMesh.Part) -> Int {
+        var insideOut = 0
+        for start in stride(from: 0, to: part.indices.count, by: 3) {
+            let corners = (0..<3).map { Int(part.indices[start + $0]) }
+            let first = part.positions[corners[1]] - part.positions[corners[0]]
+            let second = part.positions[corners[2]] - part.positions[corners[0]]
+            let face = SIMD3<Float>(
+                first.y * second.z - first.z * second.y,
+                first.z * second.x - first.x * second.z,
+                first.x * second.y - first.y * second.x
+            )
+            let length = (face * face).sum().squareRoot()
+            let smooth = corners.reduce(SIMD3<Float>.zero) { $0 + part.normals[$1] }
+            // A little slack for rounding in 32-bit floats.
+            if length > 0, (face * smooth).sum() / length < -0.001 { insideOut += 1 }
+        }
+        return insideOut
+    }
+
+    /// How many groups of triangles there are, where triangles join through an edge that exactly two
+    /// triangles share. A fin on an edge three triangles share is a group of its own.
+    private func surfacePieceCount(of indices: [UInt16]) -> Int {
+        let triangleCount = indices.count / 3
+        var owners: [UInt32: [Int]] = [:]
+        for triangle in 0..<triangleCount {
+            for corner in 0..<3 {
+                let from = indices[triangle * 3 + corner]
+                let to = indices[triangle * 3 + (corner + 1) % 3]
+                owners[UInt32(min(from, to)) << 16 | UInt32(max(from, to)), default: []].append(triangle)
+            }
+        }
+        var parent = Array(0..<triangleCount)
+        func root(_ triangle: Int) -> Int {
+            var current = triangle
+            while parent[current] != current {
+                parent[current] = parent[parent[current]]
+                current = parent[current]
+            }
+            return current
+        }
+        for pair in owners.values where pair.count == 2 {
+            parent[root(pair[0])] = root(pair[1])
+        }
+        return Set((0..<triangleCount).map(root)).count
     }
 }
