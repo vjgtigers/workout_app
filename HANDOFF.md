@@ -122,14 +122,20 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
 - Real Xcode compile of the SwiftUI/SceneKit/Charts files; expect a few fixes.
 - That Xcode's synchronized folder group copies `body.bodymesh` into the app bundle. If the Body tab
   says "body.bodymesh is not included in the app bundle", add it under Copy Bundle Resources.
-- 3D frame rate, gestures, layouts on small phones, notifications, haptics. No app icon.
+- 3D frame rate, gestures, layouts on small phones, notifications, haptics.
+- App icon (added 2026-12-09): `WorkoutApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 px, no
+  transparency. Rendered offscreen with SceneKit from the shipped `body.bodymesh` (front view of the
+  torso, chest main and the rest of the front amber, in the Body tab's colors) over a charcoal gradient.
+  `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` is set on both target configurations. The build puts
+  it in the app (checked with `xcodebuild -target WorkoutApp -sdk iphonesimulator`); not looked at on a
+  device or the home screen. No dark or tinted iOS 18 variants.
 - Signing: choose a team and change the bundle id `local.antigravity.workoutapp`.
 
 ## Next steps (if resuming)
 
 1. On the Mac: open `WorkoutApp.xcodeproj`, fix compile errors, run on a simulator, look over every
    tab. Run the WorkoutCore tests.
-2. Optional: add the left-out muscles (needs the user's OK to download more) and an app icon.
+2. Optional: add the left-out muscles (needs the user's OK to download more).
 3. Optional: replace SceneKit with RealityKit (confined to `Body/BodyScene.swift` and `BodyModel.swift`).
 
 ## Approved downloads (all done, no background tasks running)

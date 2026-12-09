@@ -92,7 +92,9 @@ Known gaps and choices:
   `SMOOTH_GROIN` and `uncover_rectus` in `tools/build_body_model.py`.
 - SceneKit is in Apple's soft-deprecated list; it is confined to two files so RealityKit could
   replace it later.
-- There is no app icon yet.
+- The app icon (`WorkoutApp/Assets.xcassets/AppIcon.appiconset`) is one 1024 px image: the torso from the
+  shipped model, main muscles red and supporting ones amber like the Body tab, on charcoal. Replace
+  `AppIcon.png` to change it; Xcode makes every size.
 
 ## Credits and license
 
