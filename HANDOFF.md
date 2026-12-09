@@ -1,6 +1,6 @@
 # HANDOFF: workout-app
 
-Read this first if you are resuming. Last updated: after the SwiftUI screens were written (2026-12-08, America/New_York).
+Read this first if you are resuming. Last updated: after the body model was generated (2026-12-08, America/New_York).
 
 ## Goal (the user's original request)
 
@@ -77,7 +77,7 @@ upper-body or pull sessions.
 - Not yet compiled by Xcode or run on Apple platforms.
 
 ### Written, syntax-checked only (never type-checked or run)
-- SwiftUI screens in `WorkoutApp/` (22 files): app shell and router, Today, workout library, block
+- `WorkoutApp.xcodeproj` (checked only by `tools/check_project.swift`) and SwiftUI screens (22 files): app shell and router, Today, workout library, block
   stacker and editors, one session screen with rest timer, history, progress charts, measurements,
   to-do, schedule, settings with import/backup. Calls were reviewed by hand against `WorkoutCore`,
   and doubtful language patterns were compiled as small probes in WSL.
@@ -87,14 +87,20 @@ upper-body or pull sessions.
 - SwiftUI/SceneKit screens and the Xcode project. Only syntax parsing is possible here
   (`python -B tools/test_core.py --parse`); the first real build happens on the user's Mac.
 
+### Body model (done)
+- `tools/build_body_model.py` builds `WorkoutApp/Resources/body.bodymesh` (103 parts, about 338k
+  muscle and 70k skin triangles, 3.5 MB) in about a minute. All 37 tests pass, including the one that
+  loads this file. Previews were rendered and looked at with
+  `python -I -B tools/render_body_preview.py <output-dir> [muscle ...]`.
+- Deliberate changes to the anatomy, **to mention to the user**: the groin of the skin outline is
+  smoothed over (`SMOOTH_GROIN` turns that off), and the tendon sheets in front of rectus abdominis
+  are removed so the abs can be highlighted.
+
 ## Next steps, in order
 
-1. `WorkoutApp.xcodeproj`; validate the project file. Commit.
-2. `tools/build_body_model.py` (numpy is installed): simplify STL files into
-   `WorkoutApp/Resources/body.bodymesh`; render preview PNGs and look at them. Commit.
-3. 3D body view (`BodyTabView`, `MuscleSheet`) with highlighting, wired to exercises, blocks and
+1. 3D body view (`BodyTabView`, `MuscleSheet`) with highlighting, wired to exercises, blocks and
    weekly volume. Commit.
-4. README (build steps, attribution), final review.
+2. README (build steps, attribution), final review.
 
 ## Approved downloads (all done, no background tasks running)
 

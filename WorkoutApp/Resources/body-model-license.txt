@@ -1,0 +1,19 @@
+License of body.bodymesh
+
+body.bodymesh is derived from BodyParts3D anatomy meshes and is shared under the same license:
+Creative Commons Attribution-Share Alike 2.1 Japan (CC BY-SA 2.1 JP).
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+
+Credit, as requested by the source:
+  BodyParts3D, (c) The Database Center for Life Science
+  BodyParts3D, Copyright (c) 2008 Life Science Integrated Database Center
+
+Source meshes: https://github.com/Kevin-Mattheus-Moerman/BodyParts3D
+Original project: http://lifesciencedb.jp/bp3d/
+
+Changes made (see tools/build_body_model.py): selected muscle and skin meshes; welded, simplified
+and smoothed them; grouped them by muscle and side; rotated and rescaled them; removed the flat
+tendon sheets lying in front of the rectus abdominis; and replaced the skin with its outer surface,
+with the groin smoothed over.
+
+The license covers the model file only, not the rest of this app's source code.
