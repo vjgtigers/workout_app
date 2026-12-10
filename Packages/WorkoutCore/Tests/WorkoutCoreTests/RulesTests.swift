@@ -347,7 +347,7 @@ final class RulesTests: XCTestCase {
         let block = try XCTUnwrap(library.block("home-upper"))
 
         XCTAssertEqual(block.program, .home, "its sets must not count toward the upper-body weekly target")
-        XCTAssertEqual(library.blocks(in: .home).map(\.id), ["home-upper", "home-upper-lite"])
+        XCTAssertEqual(library.blocks(in: .home).map(\.id), ["home-upper", "home-upper-lite", "home-legs"])
         XCTAssertFalse(library.blocks(in: .custom).contains { $0.id == "home-upper" })
         // Home has no ramp-up weeks, and its reps-in-reserve hint is the standard upper-body one.
         XCTAssertEqual(Training.phase(for: .home, on: Day("2026-12-09")!, data: AppData(), library: library), .standard)
@@ -383,6 +383,24 @@ final class RulesTests: XCTestCase {
         for muscle: Muscle in [.upperChest, .lats, .rhomboids, .frontDeltoid, .sideDeltoid, .biceps] {
             XCTAssertTrue(trained.contains(muscle), "\(muscle) is dropped from the lite block")
         }
+    }
+
+    func testHomeLegsIsAsLongAsHomeLiteAndWorksTheWholeLeg() throws {
+        let library = Library(data: AppData())
+        let legs = try XCTUnwrap(library.block("home-legs"))
+        let lite = try XCTUnwrap(library.block("home-upper-lite"))
+
+        XCTAssertEqual(legs.program, .home, "it must not count toward the gym program's weekly target")
+        XCTAssertEqual(legs.items.count, lite.items.count, "as many lifts as Home Lite")
+        XCTAssertEqual(legs.items.reduce(0) { $0 + $1.sets }, lite.items.reduce(0) { $0 + $1.sets }, "as many sets")
+        let trained = Set(library.exercises(in: legs).flatMap(\.primaryMuscles))
+        for muscle: Muscle in [.quadriceps, .gluteusMaximus, .hamstrings, .gastrocnemius] {
+            XCTAssertTrue(trained.contains(muscle), "\(muscle) is not a main muscle of the legs block")
+        }
+        // The Romanian deadlift is the gym block's exercise, so its history and progress carry over.
+        XCTAssertTrue(legs.items.contains { $0.exerciseID == "dumbbell-romanian-deadlift" })
+        XCTAssertEqual(try XCTUnwrap(library.exercise("dumbbell-bulgarian-split-squat")).isPerSide, true)
+        XCTAssertEqual(Training.weeklyTarget(for: .upperBody, phase: .standard, library: library), "41")
     }
 
     func testEveryMuscleIsInTheModelMap() throws {

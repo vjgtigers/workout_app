@@ -49,7 +49,7 @@ upper-body or pull sessions.
 
 ## Design decisions
 
-- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, Home Upper Lite, custom) stack into **one
+- **Blocks** (Upper A, Legs & Shoulders, Upper B, Forearm A, Forearm B, Home Upper, Home Upper Lite, Home Legs, custom) stack into **one
   session** with one draft, one rest timer and one Save. A stack can be saved as a **Routine**
   ("saved workout") and repeated. A **Workouts** tab lists saved workouts, then one row per kind of block
   (Upper body, Forearm, Home, Custom) that opens a page (`ProgramBlocksView`) of the blocks of that kind.
@@ -123,6 +123,15 @@ All planned work is written. **Nothing has been built by Xcode or run on a devic
   press, chest-supported row, seated shoulder press and incline curl at two sets each (8 sets against 18),
   guarded by `testHomeUpperLiteIsAboutHalfOfHomeUpper`, also written but not run. The Home program's
   weekly target would add both blocks up (26), which means nothing for alternatives, so it is not shown.
+- **Home Legs block (2026-12-10, on request: legs at home, as long as Home Lite):** `Catalog.homeLegs`, id
+  `home-legs`, short name "Home Legs", program `.home` (so it stays out of the gym program's weekly target and
+  ramp-up), for the user's hex bar, dumbbells and bench. Four lifts at two sets each, 8 sets like Home Lite: hex bar
+  deadlift 6–10, dumbbell Bulgarian split squat 8–12 per leg (back foot on the bench), dumbbell Romanian deadlift
+  8–12 (the existing exercise, so its history is shared with Legs & Shoulders) and hex bar calf raise 10–15. The
+  three new exercises have cues and steps, no `guideURL` (none was looked up, and none was made up). No saved
+  workout was added; it is started from the Home section of the Workouts tab like the other home blocks.
+  `testHomeLegsIsAsLongAsHomeLiteAndWorksTheWholeLeg` is written and its checks passed in a standalone compile;
+  not run with `swift test`.
 - **Workout recap (2026-12-09):** saving a workout from the finish sheet now swaps the workout screen for a
   recap (`WorkoutApp/Session/WorkoutRecapView.swift`, held in `SessionView.finishedLog`; the finish sheet passes
   the saved log back). It shows "Workout complete", the name, date and duration; tiles for exercises, finished

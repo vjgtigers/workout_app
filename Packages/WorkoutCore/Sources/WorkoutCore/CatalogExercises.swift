@@ -206,6 +206,45 @@ extension Catalog {
             guideURL: "https://www.jefit.com/exercises/633/side-plank",
             primaryMuscles: [.externalObliques, .internalObliques],
             secondaryMuscles: [.quadratusLumborum, .gluteusMedius, .transverseAbdominis]
+        ),
+        Exercise(
+            id: "hex-bar-deadlift", name: "Hex bar deadlift",
+            cue: "Stand in the middle of the hex bar and grip the center of the handles. Keep your back flat and chest up, push the floor away with your legs, and stand tall without leaning back.",
+            steps: [
+                "Stand in the middle of the hex bar, feet about hip-width apart, with the handles in line with the middle of your feet.",
+                "Bend your hips and knees to grip the center of each handle, arms straight, back flat and chest up.",
+                "Brace your core, then push the floor away until you stand tall, hips and knees straightening together.",
+                "Lower along the same path under control and set the plates down lightly before the next rep."
+            ],
+            incrementHint: "+5–10 lb",
+            primaryMuscles: [.quadriceps, .gluteusMaximus, .hamstrings],
+            secondaryMuscles: [.spinalErectors, .adductors, .upperTraps, .fingerFlexors]
+        ),
+        Exercise(
+            id: "dumbbell-bulgarian-split-squat", name: "Dumbbell Bulgarian split squat", isPerSide: true,
+            cue: "Rest the top of your back foot on a flat bench and hold a dumbbell in each hand. Drop the back knee straight down and drive up through the front heel.",
+            steps: [
+                "Stand about two feet in front of a flat bench with a dumbbell in each hand, and rest the top of one foot on the bench behind you.",
+                "Keep most of your weight on the front foot, torso upright or leaning slightly forward.",
+                "Lower until the front thigh is about parallel to the floor and the back knee is just above it.",
+                "Drive up through the front heel. Finish all reps on one leg before switching."
+            ],
+            incrementHint: "+2.5–5 lb",
+            primaryMuscles: [.quadriceps, .gluteusMaximus],
+            secondaryMuscles: [.adductors, .gluteusMedius, .hamstrings]
+        ),
+        Exercise(
+            id: "hex-bar-calf-raise", name: "Hex bar calf raise",
+            cue: "Lift the hex bar to standing, then rise as high as you can onto the balls of your feet with your knees almost straight. Pause at the top and lower your heels slowly.",
+            steps: [
+                "Lift the hex bar to standing as you would for a deadlift and hold it with straight arms.",
+                "Keep your knees almost straight and rise onto the balls of your feet as high as you can.",
+                "Hold the top for a second, then lower your heels slowly to the floor.",
+                "For a longer stretch, put the balls of your feet on a sturdy plate or step."
+            ],
+            incrementHint: "+5–10 lb",
+            primaryMuscles: [.gastrocnemius],
+            secondaryMuscles: [.soleus, .peroneals]
         )
     ]
 }

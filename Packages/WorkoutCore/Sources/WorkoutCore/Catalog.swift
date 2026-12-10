@@ -18,7 +18,9 @@ public struct ProgramGuide: Identifiable {
 
 /// The built-in programs, carried over from Iron Log.
 public enum Catalog {
-    public static let blocks: [WorkoutBlock] = [upperA, legsAndShoulders, upperB, forearmA, forearmB, homeUpper, homeUpperLite]
+    public static let blocks: [WorkoutBlock] = [
+        upperA, legsAndShoulders, upperB, forearmA, forearmB, homeUpper, homeUpperLite, homeLegs
+    ]
 
     public static let defaultRoutines: [Routine] = [
         Routine(
@@ -152,6 +154,19 @@ public enum Catalog {
             compound("chest-supported-row", sets: 2, reps: 8...12),
             compound("seated-dumbbell-shoulder-press", sets: 2, reps: 8...12),
             accessory("incline-dumbbell-curl", sets: 2, reps: 10...15)
+        ]
+    )
+
+    /// A leg day at home, as long as Home Lite: four lifts at two sets each (8 sets), with a hex bar,
+    /// dumbbells and a flat bench. A squat pattern, two hinges (one hip-and-knee, one hamstring-first) and calves.
+    private static let homeLegs = WorkoutBlock(
+        id: "home-legs", name: "Home Legs: Hex Bar & Dumbbells", shortName: "Home Legs",
+        focus: "Quads, glutes, hamstrings, calves. Hex bar, dumbbells and a bench", program: .home,
+        items: [
+            compound("hex-bar-deadlift", sets: 2, reps: 6...10),
+            compound("dumbbell-bulgarian-split-squat", sets: 2, reps: 8...12),
+            compound("dumbbell-romanian-deadlift", sets: 2, reps: 8...12),
+            accessory("hex-bar-calf-raise", sets: 2, reps: 10...15)
         ]
     )
 
